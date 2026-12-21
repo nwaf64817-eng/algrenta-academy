@@ -1,0 +1,270 @@
+/* =====================================================================
+ * Algrenta Football Academy — Athletic Motion & Smooth Scroll System
+ * Respects prefers-reduced-motion; progressive-enhancement safe.
+ * ===================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Sleek Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0E0E10;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #7D293C 0%, #5B0E24 100%);
+  border-radius: 9999px;
+  border: 2px solid #0E0E10;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9B334B;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #5B0E24 #0E0E10;
+}
+
+/* Scroll Progress Bar */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #FFFFFF 0%, #7D293C 40%, #5B0E24 100%);
+  box-shadow: 0 0 10px rgba(125, 41, 60, 0.75);
+  z-index: 9999;
+  pointer-events: none;
+  transition: width 80ms linear;
+}
+
+/* Sticky Elevated Header */
+.site-header-sticky {
+  transition: background-color 240ms ease, box-shadow 240ms ease, padding 240ms ease;
+}
+.site-header-sticky.is-scrolled {
+  background-color: rgba(14, 14, 16, 0.96) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+/* Hero Subtle Ken Burns Zoom */
+@keyframes heroKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(-0.6%, -0.4%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+.hero-ken-burns {
+  animation: heroKenBurns 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Hero Staggered Entrance */
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-enter {
+  animation: heroRise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-enter-delay-1 { animation-delay: 90ms; }
+.hero-enter-delay-2 { animation-delay: 180ms; }
+.hero-enter-delay-3 { animation-delay: 280ms; }
+
+/* Scroll Reveal (ONLY hidden once JS adds .motion-ready to <html>) */
+html.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+html.motion-ready [data-reveal="left"] {
+  transform: translateX(-28px);
+}
+html.motion-ready [data-reveal="right"] {
+  transform: translateX(28px);
+}
+html.motion-ready [data-reveal="scale"] {
+  transform: scale(0.94) translateY(16px);
+}
+html.motion-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Subtle athletic card lift & hover zoom */
+.card-athletic {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+}
+.card-athletic:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px -12px rgba(91, 14, 36, 0.22);
+}
+.card-athletic img {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-athletic:hover img {
+  transform: scale(1.05);
+}
+
+/* Burgundy Sheen Sweep on Primary CTA Buttons */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.26) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  transition: right 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  right: 150%;
+}
+
+/* Subtle floating pulse for map badge & back-to-top */
+@keyframes pulseSoft {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(125, 41, 60, 0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(125, 41, 60, 0); }
+}
+.pulse-badge {
+  animation: pulseSoft 2.6s ease-out infinite;
+}
+
+/* Back-to-top Button */
+#back-to-top {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 45;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: #5B0E24;
+  color: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(14, 14, 16, 0.35);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+  cursor: pointer;
+}
+#back-to-top.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+#back-to-top:hover {
+  background: #7D293C;
+  transform: translateY(-3px) scale(1.05);
+}
+
+/* Smooth Parallax layer */
+.parallax-bg {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-ken-burns, .hero-enter, .pulse-badge, .ticker-track { animation: none !important; }
+  html.motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .card-athletic:hover, .card-athletic:hover img { transform: none !important; }
+}
+
+/* ==================== CUSTOMIZABLE NEWS TICKER ==================== */
+.news-ticker {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  direction: ltr;
+}
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 2.5rem;
+  padding: 0.55rem 0;
+  animation: tickerScroll var(--ticker-speed, 28s) linear infinite;
+  will-change: transform;
+}
+.news-ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-item {
+  direction: rtl;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: "Cairo", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+}
+.ticker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+@keyframes tickerScroll {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+/* Pro Form Type Chip */
+.type-chip input:checked + span {
+  background-color: #0E0E10;
+  color: #FFFFFF;
+  border-color: #0E0E10;
+  box-shadow: 0 6px 16px rgba(14, 14, 16, 0.25);
+}
+
+/* Modern Squircle Icon Badges (2026 UI) */
+.icon-squircle {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 24px -8px rgba(91, 14, 36, 0.42);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+.card-athletic:hover .icon-squircle {
+  transform: translateY(-3px) rotate(-3deg) scale(1.06);
+}
+.icon-squircle-burgundy {
+  background: linear-gradient(135deg, #7D293C 0%, #5B0E24 100%);
+  color: #FFFFFF;
+}
+.icon-squircle-dark {
+  background: linear-gradient(135deg, #27272A 0%, #0E0E10 100%);
+  color: #FFFFFF;
+}
+.icon-squircle-soft {
+  background: linear-gradient(135deg, #FDF2F4 0%, #FCE7EC 100%);
+  color: #5B0E24;
+  border: 1px solid rgba(125, 41, 60, 0.18);
+  box-shadow: 0 8px 18px -8px rgba(91, 14, 36, 0.22);
+}

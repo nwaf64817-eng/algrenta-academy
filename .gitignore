@@ -1,0 +1,15 @@
+# Local & sensitive configuration
+site/config/config.local.php
+site/config/.login.ratelimit
+.env
+*.env
+
+# User uploads (keep .htaccess)
+site/uploads/*
+!site/uploads/.htaccess
+
+# Archives & OS files
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini
