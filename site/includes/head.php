@@ -15,6 +15,14 @@ $docTitle = isset($pageTitle) && $pageTitle !== ''
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($docTitle) ?></title>
   <meta name="description" content="<?= e($pageDescription ?? 'أكاديمية القرينتا لكرة القدم — تدريب احترافي بأحدث أساليب كرة الصالات وكرة الشوارع للأعمار من 3 إلى 23 سنة.') ?>">
+  <meta name="theme-color" content="#5B0E24">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="القرينتا">
+  <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
+  <link rel="apple-touch-icon" sizes="180x180" href="<?= e(asset('icons/apple-touch-icon.png')) ?>">
+  <link rel="icon" type="image/png" sizes="192x192" href="<?= e(asset('icons/icon-192.png')) ?>">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     globalThis.tailwind = globalThis.tailwind || {};

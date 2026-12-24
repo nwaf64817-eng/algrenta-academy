@@ -66,7 +66,14 @@ render_admin_header('products', 'إدارة منتجات المتجر');
             <input type="number" step="0.01" name="price" required placeholder="السعر" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <input type="number" min="0" max="90" name="discount_percent" value="0" placeholder="نسبة الخصم %" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <input type="number" min="0" name="stock" value="20" placeholder="الكمية المتوفرة" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
-            <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp" class="rounded-full border border-light-outline px-3 py-1.5 text-body-sm bg-light-surface-container-low">
+            <label class="md:col-span-2 flex items-center gap-3 rounded-xl border-2 border-dashed border-primary/40 bg-light-surface-container-low hover:border-primary px-4 py-2.5 cursor-pointer transition-colors">
+              <img id="php-new-prod-preview" src="<?= e(asset('images/product-ball.png')) ?>" alt="" class="w-12 h-12 rounded-lg object-contain bg-white border border-light-outline-variant p-1 shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="font-headline text-label-sm text-primary">اضغط لإضافة صورة المنتج من جهازك</div>
+                <div id="php-new-prod-name" class="text-label-sm text-light-on-surface-variant truncate">JPG / PNG / WEBP</div>
+              </div>
+              <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="if(this.files&&this.files[0]){document.getElementById('php-new-prod-name').textContent=this.files[0].name;var r=new FileReader();r.onload=function(){document.getElementById('php-new-prod-preview').src=r.result;};r.readAsDataURL(this.files[0]);}">
+            </label>
             <input type="text" name="description" placeholder="وصف مختصر للمنتج" class="md:col-span-2 rounded-full border-light-outline px-4 py-2 text-body-sm">
             <label class="flex items-center gap-2 font-label text-label-md">
               <input type="checkbox" name="is_featured" checked class="rounded text-primary">

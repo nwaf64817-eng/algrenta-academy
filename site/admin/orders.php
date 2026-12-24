@@ -85,7 +85,7 @@ render_admin_header('orders', 'طلبات متجر الأكاديمية');
                       <?php endforeach; ?>
                     </select>
                   </form>
-                  <button type="button" onclick="window.print()" class="rounded-full bg-light-surface-container hover:bg-light-surface-container-high px-3 py-1.5 font-label text-label-sm">طباعة</button>
+                  <a href="<?= e(url('admin/invoice.php?order=' . urlencode((string)$ord['order_number']))) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-full bg-primary text-on-primary hover:bg-primary-container px-4 py-1.5 font-headline text-label-sm">فاتورة الزبون</a>
                   <form method="POST" onsubmit="return confirm('هل تريد حذف هذا الطلب؟');">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="delete">

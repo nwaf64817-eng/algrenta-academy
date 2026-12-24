@@ -11,8 +11,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verify_csrf()) {
         $subtitle = trim((string)($_POST['subtitle'] ?? ''));
         $cta1Text = trim((string)($_POST['cta_primary_text'] ?? 'احجز حصة مجانية'));
         $cta1Url = trim((string)($_POST['cta_primary_url'] ?? 'contact.php?subject=trial'));
+        if ($cta1Url === '' || preg_match('/^(javascript|data|vbscript):/i', $cta1Url) || str_starts_with($cta1Url, '//')) {
+            $cta1Url = 'contact.php?subject=trial';
+        }
         $cta2Text = trim((string)($_POST['cta_secondary_text'] ?? 'تصفح جميع البرامج'));
         $cta2Url = trim((string)($_POST['cta_secondary_url'] ?? 'programs.php'));
+        if ($cta2Url === '' || preg_match('/^(javascript|data|vbscript):/i', $cta2Url) || str_starts_with($cta2Url, '//')) {
+            $cta2Url = 'programs.php';
+        }
         $sortOrder = (int)($_POST['sort_order'] ?? 0);
         $isActive = isset($_POST['is_active']) ? 1 : 0;
 

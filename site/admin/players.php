@@ -91,7 +91,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verify_csrf()) {
         $name = trim((string)($_POST['name'] ?? ''));
         $email = mb_strtolower(trim((string)($_POST['email'] ?? '')), 'UTF-8');
         $phone = trim((string)($_POST['phone'] ?? ''));
-        $pass = trim((string)($_POST['password'] ?? '')) ?: 'Player@2026';
+        $rawPass = trim((string)($_POST['password'] ?? ''));
+        $generatedPass = null;
+        if ($rawPass === '') {
+            $generatedPass = 'Ag-' . bin2hex(random_bytes(5));
+            $pass = $generatedPass;
+        } elseif (strlen($rawPass) < 6) {
+            set_flash('error', 'كلمة مرور اللاعب يجب أن لا تقل عن 6 أحرف.');
+            redirect('admin/players.php');
+        } else {
+            $pass = $rawPass;
+        }
         $progId = (int)($_POST['program_id'] ?? 0) ?: null;
         $branchId = (int)($_POST['branch_id'] ?? 0) ?: null;
         $avatarImg = null;
@@ -114,7 +124,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verify_csrf()) {
                 $newUid = (int)db()->lastInsertId();
                 db()->prepare('INSERT INTO player_profiles (user_id, program_id, branch_id, renewal_date) VALUES (?,?,?,?)')
                     ->execute([$newUid, $progId, $branchId, date('Y-m-d', strtotime('+30 days'))]);
-                set_flash('success', 'تمت إضافة اللاعب بنجاح.');
+                $msg = $generatedPass !== null
+                    ? 'تمت إضافة اللاعب بنجاح. كلمة المرور المؤقتة (احفظها الآن): ' . $generatedPass
+                    : 'تمت إضافة اللاعب بنجاح.';
+                set_flash('success', $msg);
             }
         }
         redirect('admin/players.php');
@@ -146,7 +159,7 @@ render_admin_header('players', 'اللاعبون والأعضاء والتقيي
             <input type="text" name="name" required placeholder="اسم اللاعب" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <input type="email" name="email" required placeholder="البريد الإلكتروني" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <input type="tel" name="phone" placeholder="رقم الجوال" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
-            <input type="text" name="password" placeholder="كلمة المرور (افتراضي Player@2026)" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
+            <input type="password" name="password" minlength="6" placeholder="كلمة المرور (تُترك فارغة لتوليد عشوائية)" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <select name="program_id" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
               <option value="">البرنامج</option>
               <?php foreach ($programs as $p): ?><option value="<?= (int)$p['id'] ?>"><?= e($p['title']) ?></option><?php endforeach; ?>

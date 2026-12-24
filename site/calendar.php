@@ -21,7 +21,7 @@ require __DIR__ . '/includes/head.php';
       <section class="relative z-10 max-w-[1200px] mx-auto px-6 py-16 text-center flex flex-col items-center gap-4">
         <?= render_brush_heading('التقويم والملاعب', 'h1', 'text-display-lg-mobile md:text-headline-lg', '320') ?>
         <p class="font-body text-body-lg text-on-stadium-muted max-w-2xl text-pretty">
-          جدول الحصص الأسبوعي ومواقع الملاعب المعتمدة في الرياض وجدة والدمام.
+          جدول الحصص الأسبوعي وموقع مجمعنا المعتمد في فرع جدة — حي أبرق الرغامة.
         </p>
       </section>
     </div>
@@ -60,7 +60,7 @@ require __DIR__ . '/includes/head.php';
       <section id="venues" class="bg-light-surface-container-low py-16 px-6">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
           <h2 class="font-headline text-headline-md text-light-on-surface">ملاعبنا المعتمدة</h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <div class="<?= count($branches) === 1 ? 'max-w-2xl mx-auto w-full' : 'grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch' ?>">
             <?php foreach ($branches as $branch): ?>
               <article class="card-athletic rounded-lg bg-light-surface border border-light-outline-variant shadow-sm p-6 flex flex-col justify-between gap-4">
                 <div class="flex flex-col gap-3">

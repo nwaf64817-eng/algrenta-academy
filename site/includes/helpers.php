@@ -17,8 +17,8 @@ function start_app_session(): void
         return;
     }
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['SERVER_PORT'] ?? '') === '443')
-        || (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        || ((string)($_SERVER['SERVER_PORT'] ?? '') === '443')
+        || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
 
     session_name('ALGRENTA_SESS');
     session_set_cookie_params([
@@ -148,12 +148,14 @@ function settings_all(): array
     $defaults = [
         'site_name' => 'أكاديمية القرينتا الرياضية',
         'site_short_name' => 'أكاديمية القرينتا',
+        'logo_image' => '',
+        'logo_size' => '72',
         'announcement_text' => 'كرة القدم • البادل • كرة السلة • المسابح — احجز حصتك التجريبية المجانية الآن!',
         'announcement_cta' => 'احجز الآن',
         'phone' => '+966 50 123 4567',
         'email' => 'coach@algrenta-academy.sa',
-        'address' => 'الرياض، المملكة العربية السعودية',
-        'branches_summary' => 'الرياض • جدة • الدمام',
+        'address' => 'جدة — حي أبرق الرغامة، المملكة العربية السعودية',
+        'branches_summary' => 'فرع جدة — حي أبرق الرغامة',
         'currency' => 'ر.س',
         'footer_bio' => 'وجهة رياضية متكاملة تجمع بين أكاديميات كرة القدم، ملاعب البادل، صالات كرة السلة، والمسابح الأولمبية منذ 2014.',
         'copyright_text' => '© 2026 أكاديمية القرينتا الرياضية. جميع الحقوق محفوظة.',
@@ -167,9 +169,11 @@ function settings_all(): array
         'ticker_speed' => '28',
         'ticker_link' => 'contact.php?subject=trial',
         'whatsapp' => '+966501234567',
-        'instagram' => '#',
-        'twitter' => '#',
-        'youtube' => '#',
+        'instagram' => '',
+        'twitter' => '',
+        'tiktok' => '',
+        'snapchat' => '',
+        'youtube' => '',
     ];
     try {
         $rows = db()->query('SELECT setting_key, setting_value FROM settings')->fetchAll();
@@ -190,7 +194,76 @@ function setting(string $key, string $default = ''): string
 }
 
 /**
- * Shopping cart helpers (session-backed).
+ * Smart default product options (size, color/spec) based on product name/category.
+ * Returns ['size_label' => string, 'sizes' => string[], 'color_label' => string, 'colors' => string[]].
+ */
+function product_options(array $product): array
+{
+    $name = (string)($product['name'] ?? '');
+    $cat = (string)($product['category'] ?? '');
+
+    if (mb_strpos($name, 'حذاء', 0, 'UTF-8') !== false) {
+        return [
+            'size_label' => 'المقاس (أوروبي)',
+            'sizes' => ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'],
+            'default_size' => '41',
+            'color_label' => 'اللون',
+            'colors' => ['أحمر / أبيض', 'عنابي / أسود', 'أسود بالكامل'],
+            'default_color' => 'أحمر / أبيض',
+        ];
+    }
+    if (mb_strpos($name, 'كرة', 0, 'UTF-8') !== false) {
+        return [
+            'size_label' => 'مقاس الكرة',
+            'sizes' => ['مقاس 3 (أطفال)', 'مقاس 4 (صالات/ناشئين)', 'مقاس 5 (رسمي)'],
+            'default_size' => 'مقاس 4 (صالات/ناشئين)',
+            'color_label' => 'التصميم',
+            'colors' => ['أبيض / أسود كلاسيكي', 'عنابي القرينتا'],
+            'default_color' => 'أبيض / أسود كلاسيكي',
+        ];
+    }
+    if (mb_strpos($name, 'مضرب', 0, 'UTF-8') !== false) {
+        return [
+            'size_label' => 'الوزن',
+            'sizes' => ['355 جم (خفيف)', '365 جم (متوازن)', '375 جم (قوة)'],
+            'default_size' => '365 جم (متوازن)',
+            'color_label' => 'القبضة',
+            'colors' => ['قياسي', 'مع غريب إضافي'],
+            'default_color' => 'قياسي',
+        ];
+    }
+    if (mb_strpos($name, 'أقماع', 0, 'UTF-8') !== false) {
+        return [
+            'size_label' => 'عدد القطع',
+            'sizes' => ['20 قطعة', '40 قطعة', '60 قطعة'],
+            'default_size' => '20 قطعة',
+            'color_label' => 'الألوان',
+            'colors' => ['متعدد الألوان', 'أحمر / أبيض', 'عنابي / أسود'],
+            'default_color' => 'متعدد الألوان',
+        ];
+    }
+    if ($cat === 'apparel' || mb_strpos($name, 'قميص', 0, 'UTF-8') !== false || mb_strpos($name, 'باقة', 0, 'UTF-8') !== false) {
+        return [
+            'size_label' => 'المقاس',
+            'sizes' => ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+            'default_size' => 'M',
+            'color_label' => 'اللون',
+            'colors' => ['عنابي رسمي', 'أسود', 'أبيض'],
+            'default_color' => 'عنابي رسمي',
+        ];
+    }
+    return [
+        'size_label' => 'الخيار',
+        'sizes' => ['قياسي'],
+        'default_size' => 'قياسي',
+        'color_label' => 'اللون',
+        'colors' => ['عنابي رسمي', 'أسود'],
+        'default_color' => 'عنابي رسمي',
+    ];
+}
+
+/**
+ * Shopping cart helpers (session-backed, supports variants: size & color).
  */
 function cart_items_raw(): array
 {
@@ -199,11 +272,46 @@ function cart_items_raw(): array
     return is_array($items) ? $items : [];
 }
 
+function cart_entry_normalize($key, $val): ?array
+{
+    if (is_array($val)) {
+        $pid = (int)($val['product_id'] ?? 0);
+        $qty = max(0, (int)($val['qty'] ?? 0));
+        $size = trim((string)($val['size'] ?? ''));
+        $color = trim((string)($val['color'] ?? ''));
+        if ($pid <= 0 || $qty <= 0) {
+            return null;
+        }
+        return [
+            'cart_key' => (string)$key,
+            'product_id' => $pid,
+            'qty' => $qty,
+            'size' => $size,
+            'color' => $color,
+        ];
+    }
+    $pid = (int)$key;
+    $qty = max(0, (int)$val);
+    if ($pid <= 0 || $qty <= 0) {
+        return null;
+    }
+    return [
+        'cart_key' => (string)$pid,
+        'product_id' => $pid,
+        'qty' => $qty,
+        'size' => '',
+        'color' => '',
+    ];
+}
+
 function cart_count(): int
 {
     $total = 0;
-    foreach (cart_items_raw() as $qty) {
-        $total += max(0, (int)$qty);
+    foreach (cart_items_raw() as $k => $v) {
+        $norm = cart_entry_normalize($k, $v);
+        if ($norm) {
+            $total += $norm['qty'];
+        }
     }
     return $total;
 }
@@ -214,22 +322,49 @@ function cart_details(): array
     if (empty($raw)) {
         return ['items' => [], 'subtotal' => 0.0, 'count' => 0];
     }
-    $ids = array_values(array_filter(array_map('intval', array_keys($raw)), static fn(int $id): bool => $id > 0));
-    if (empty($ids)) {
+    $normalized = [];
+    $idsMap = [];
+    foreach ($raw as $k => $v) {
+        $norm = cart_entry_normalize($k, $v);
+        if ($norm) {
+            $normalized[] = $norm;
+            $idsMap[$norm['product_id']] = true;
+        }
+    }
+    if (empty($idsMap)) {
         return ['items' => [], 'subtotal' => 0.0, 'count' => 0];
     }
+    $ids = array_keys($idsMap);
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
     $stmt = db()->prepare("SELECT id, name, slug, category, price, original_price, discount_percent, stock, image FROM products WHERE id IN ($placeholders) AND is_active = 1");
     $stmt->execute($ids);
-    $products = $stmt->fetchAll();
+    $byId = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $byId[(int)$row['id']] = $row;
+    }
 
     $items = [];
     $subtotal = 0.0;
     $count = 0;
-    foreach ($products as $p) {
-        $pid = (int)$p['id'];
-        $qty = max(1, min(99, (int)($raw[$pid] ?? 1)));
+    foreach ($normalized as $entry) {
+        $pid = $entry['product_id'];
+        if (!isset($byId[$pid])) {
+            continue;
+        }
+        $p = $byId[$pid];
+        $qty = max(1, min(99, $entry['qty']));
         $lineTotal = (float)$p['price'] * $qty;
+        $parts = [];
+        if ($entry['size'] !== '') {
+            $parts[] = 'المقاس/الخيار: ' . $entry['size'];
+        }
+        if ($entry['color'] !== '') {
+            $parts[] = 'اللون: ' . $entry['color'];
+        }
+        $p['cart_key'] = $entry['cart_key'];
+        $p['size'] = $entry['size'];
+        $p['color'] = $entry['color'];
+        $p['variant_label'] = implode(' • ', $parts);
         $p['qty'] = $qty;
         $p['line_total'] = $lineTotal;
         $items[] = $p;
@@ -294,6 +429,9 @@ function handle_image_upload(array $file, string $prefix = 'img'): ?string
         'image/png' => 'png',
         'image/webp' => 'webp',
     ];
+    if (empty($file['tmp_name']) || !is_uploaded_file((string)$file['tmp_name'])) {
+        throw new RuntimeException('ملف الرفع غير صالح.');
+    }
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = $finfo->file($file['tmp_name']);
     if (!isset($allowed[$mime])) {
@@ -322,7 +460,7 @@ function handle_image_upload(array $file, string $prefix = 'img'): ?string
 function image_url(?string $path, string $fallback = 'assets/images/hero-match.png'): string
 {
     $val = trim((string)($path ?? ''));
-    if ($val === '') {
+    if ($val === '' || preg_match('/^(javascript|data|vbscript):/i', $val) || str_starts_with($val, '//')) {
         return url($fallback);
     }
     if (str_starts_with($val, 'http://') || str_starts_with($val, 'https://')) {
@@ -403,7 +541,7 @@ function render_news_ticker(): string
     for ($rep = 0; $rep < 4; $rep++) {
         foreach ($items as $it) {
             $inner = '<span class="ticker-dot" aria-hidden="true"></span><span>' . e($it) . '</span>';
-            if ($link !== '' && !preg_match('/^(javascript|data|vbscript):/i', $link)) {
+            if ($link !== '' && !preg_match('/^(javascript|data|vbscript):/i', $link) && !str_starts_with($link, '//')) {
                 $href = str_starts_with($link, 'https://') ? $link : url($link);
                 $htmlItems .= '<a href="' . e($href) . '" class="ticker-item hover:underline">' . $inner . '</a>';
             } else {
@@ -414,6 +552,33 @@ function render_news_ticker(): string
     return '<div class="news-ticker" style="background:' . e($bg) . ';color:' . e($color) . ';--ticker-speed:' . $speed . 's;" role="region" aria-label="شريط أخبار الأكاديمية">'
         . '<div class="ticker-track">' . $htmlItems . '</div>'
         . '</div>';
+}
+
+/**
+ * Render social media links bar (only renders links configured by admin).
+ */
+function render_social_links(): string
+{
+    $waRaw = preg_replace('/[^\d]/', '', setting('whatsapp', ''));
+    $items = [
+        ['label' => 'Instagram', 'icon' => 'instagram', 'url' => trim(setting('instagram', ''))],
+        ['label' => 'X / Twitter', 'icon' => 'twitter', 'url' => trim(setting('twitter', ''))],
+        ['label' => 'TikTok', 'icon' => 'music-2', 'url' => trim(setting('tiktok', ''))],
+        ['label' => 'Snapchat', 'icon' => 'ghost', 'url' => trim(setting('snapchat', ''))],
+        ['label' => 'YouTube', 'icon' => 'youtube', 'url' => trim(setting('youtube', ''))],
+        ['label' => 'WhatsApp', 'icon' => 'message-circle', 'url' => $waRaw !== '' ? ('https://wa.me/' . $waRaw) : ''],
+    ];
+    $out = '';
+    foreach ($items as $it) {
+        $u = $it['url'];
+        if ($u === '' || $u === '#' || !preg_match('/^https?:\/\//i', $u)) {
+            continue;
+        }
+        $out .= '<a href="' . e($u) . '" target="_blank" rel="noopener noreferrer" aria-label="' . e($it['label']) . '" title="' . e($it['label']) . '"'
+            . ' class="w-9 h-9 rounded-full bg-stadium-surface hover:bg-primary text-on-stadium flex items-center justify-center transition-colors border border-on-stadium/15">'
+            . '<i data-lucide="' . e($it['icon']) . '" class="w-4 h-4"></i></a>';
+    }
+    return $out !== '' ? '<div class="flex flex-wrap items-center gap-2 pt-2">' . $out . '</div>' : '';
 }
 
 /**

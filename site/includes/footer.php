@@ -14,6 +14,11 @@ declare(strict_types=1);
           <p class="font-body text-body-sm text-on-stadium-muted text-pretty">
             <?= e(setting('footer_bio', 'تدريب احترافي لكرة القدم بأحدث أساليب الصالات وكرة الشوارع للأعمار من 3 إلى 23 سنة منذ 2014.')) ?>
           </p>
+          <?= render_social_links() ?>
+          <button type="button" onclick="window.openAlgrentaInstallPrompt && window.openAlgrentaInstallPrompt()" class="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-stadium-surface border border-white/20 hover:border-primary-container hover:bg-primary text-white px-4 py-2 font-headline text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">install_mobile</span>
+            <span>تثبيت التطبيق على الجوال</span>
+          </button>
         </div>
 
         <!-- Quick Links -->
@@ -56,7 +61,7 @@ declare(strict_types=1);
             </li>
             <li class="flex items-center gap-2">
               <span class="material-symbols-outlined text-body-md text-primary-container" aria-hidden="true">location_on</span>
-              <span><?= e(setting('address', 'الرياض، المملكة العربية السعودية')) ?></span>
+              <span><?= e(setting('address', 'جدة — حي أبرق الرغامة، المملكة العربية السعودية')) ?></span>
             </li>
           </ul>
         </div>
@@ -80,5 +85,6 @@ declare(strict_types=1);
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+  <script src="<?= e(asset('js/pwa.js')) ?>" defer></script>
 </body>
 </html>

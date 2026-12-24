@@ -44,7 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verify_csrf()) {
     } elseif ($action === 'save_story') {
         $name = trim((string)($_POST['player_name'] ?? ''));
         $age = (int)($_POST['age'] ?? 12);
-        $city = trim((string)($_POST['city'] ?? 'الرياض'));
+        $city = trim((string)($_POST['city'] ?? 'جدة'));
         $ach = trim((string)($_POST['achievement'] ?? ''));
         $quote = trim((string)($_POST['quote'] ?? ''));
         if ($name !== '' && $quote !== '') {
@@ -126,7 +126,7 @@ render_admin_header('venues', 'إدارة الملاعب والتقويم وقص
             <input type="hidden" name="action" value="save_story">
             <input type="text" name="player_name" required placeholder="اسم اللاعب" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <input type="number" name="age" value="12" placeholder="العمر" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
-            <input type="text" name="city" value="الرياض" placeholder="المدينة" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
+            <input type="text" name="city" value="جدة" placeholder="المدينة" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <input type="text" name="achievement" required placeholder="الإنجاز" class="rounded-full border-light-outline px-4 py-2 text-body-sm">
             <textarea name="quote" rows="2" required placeholder="نص قصة النجاح..." class="md:col-span-3 rounded-lg border-light-outline px-4 py-2 text-body-sm"></textarea>
             <button type="submit" class="rounded-full bg-primary text-on-primary px-5 py-2 font-headline text-label-md hover:bg-primary-container self-end">إضافة القصة</button>

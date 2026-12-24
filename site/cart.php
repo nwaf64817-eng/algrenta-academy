@@ -12,20 +12,43 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $errorMsg = 'انتهت صلاحية الجلسة، يرجى تحديث الصفحة والمحاولة مجدداً.';
     } else {
         $action = (string)($_POST['action'] ?? '');
+        start_app_session();
+        if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
+            $_SESSION['cart'] = [];
+        }
         if ($action === 'update_qty') {
-            $pid = (int)($_POST['product_id'] ?? 0);
+            $ck = trim((string)($_POST['cart_key'] ?? (string)(int)($_POST['product_id'] ?? 0)));
             $qty = (int)($_POST['quantity'] ?? 1);
-            if ($pid > 0) {
-                if ($qty <= 0) {
-                    unset($_SESSION['cart'][$pid]);
+            if ($ck !== '' && isset($_SESSION['cart'][$ck])) {
+                $norm = cart_entry_normalize($ck, $_SESSION['cart'][$ck]);
+                if (!$norm || $qty <= 0) {
+                    unset($_SESSION['cart'][$ck]);
                 } else {
-                    $_SESSION['cart'][$pid] = min(99, $qty);
+                    $stStmt = db()->prepare('SELECT stock FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
+                    $stStmt->execute([$norm['product_id']]);
+                    $avail = (int)$stStmt->fetchColumn();
+                    if ($avail <= 0) {
+                        unset($_SESSION['cart'][$ck]);
+                        set_flash('error', 'المنتج غير متوفر في المخزون حالياً.');
+                    } else {
+                        $finalQty = min(99, min($avail, $qty));
+                        if ($norm['size'] !== '' || $norm['color'] !== '') {
+                            $_SESSION['cart'][$ck] = [
+                                'product_id' => $norm['product_id'],
+                                'qty' => $finalQty,
+                                'size' => $norm['size'],
+                                'color' => $norm['color'],
+                            ];
+                        } else {
+                            $_SESSION['cart'][$ck] = $finalQty;
+                        }
+                    }
                 }
             }
             redirect('cart.php');
         } elseif ($action === 'remove') {
-            $pid = (int)($_POST['product_id'] ?? 0);
-            unset($_SESSION['cart'][$pid]);
+            $ck = trim((string)($_POST['cart_key'] ?? (string)(int)($_POST['product_id'] ?? 0)));
+            unset($_SESSION['cart'][$ck]);
             redirect('cart.php');
         } elseif ($action === 'clear') {
             $_SESSION['cart'] = [];
@@ -35,7 +58,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $customerName = trim((string)($_POST['customer_name'] ?? ''));
             $customerEmail = trim((string)($_POST['customer_email'] ?? ''));
             $customerPhone = trim((string)($_POST['customer_phone'] ?? ''));
-            $shippingCity = trim((string)($_POST['shipping_city'] ?? 'الرياض'));
+            $shippingCity = trim((string)($_POST['shipping_city'] ?? 'جدة'));
             $shippingAddress = trim((string)($_POST['shipping_address'] ?? ''));
             $paymentMethod = (string)($_POST['payment_method'] ?? 'cod');
             $notes = trim((string)($_POST['notes'] ?? ''));
@@ -87,16 +110,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         if ($avail < (int)$ci['qty']) {
                             throw new RuntimeException('الكمية المطلوبة غير متوفرة حالياً للمنتج: ' . $ci['name']);
                         }
+                        $fullItemName = $ci['name'] . (!empty($ci['variant_label']) ? ' (' . $ci['variant_label'] . ')' : '');
                         $itemStmt->execute([
                             $orderId,
                             (int)$ci['id'],
-                            $ci['name'],
+                            $fullItemName,
                             (float)$ci['price'],
                             (int)$ci['qty'],
                             (float)$ci['line_total'],
                         ]);
                         $stockStmt->execute([(int)$ci['qty'], (int)$ci['id']]);
-                        $summaryNames[] = $ci['name'] . ($ci['qty'] > 1 ? ' ×' . $ci['qty'] : '');
+                        $summaryNames[] = $fullItemName . ($ci['qty'] > 1 ? ' ×' . $ci['qty'] : '');
                     }
 
                     // Also record an invoice for logged-in player portal
@@ -123,6 +147,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         'total' => $cart['subtotal'],
                         'customer_name' => $customerName,
                     ];
+                } catch (RuntimeException $e) {
+                    $pdo->rollBack();
+                    $errorMsg = $e->getMessage();
                 } catch (Throwable $e) {
                     $pdo->rollBack();
                     error_log('Checkout failed: ' . $e->getMessage());
@@ -207,14 +234,18 @@ require __DIR__ . '/includes/head.php';
                       <img src="<?= e(image_url($ci['image'])) ?>" alt="<?= e($ci['name']) ?>" class="w-full h-full object-contain">
                     </div>
                     <div class="flex-1 min-w-[160px]">
-                      <h3 class="font-headline text-title-md text-light-on-surface"><?= e($ci['name']) ?></h3>
-                      <span class="font-body text-body-sm text-primary tabular-nums"><?= e(format_price($ci['price'])) ?> للقطعة</span>
+                      <a href="<?= e(url('product.php?id=' . (int)$ci['id'])) ?>" class="font-headline text-title-md text-light-on-surface hover:text-primary"><?= e($ci['name']) ?></a>
+                      <?php if (!empty($ci['variant_label'])): ?>
+                        <div class="mt-1"><span class="inline-block rounded-full bg-light-surface-container px-2.5 py-0.5 text-[11px] font-headline text-light-on-surface-variant"><?= e($ci['variant_label']) ?></span></div>
+                      <?php endif; ?>
+                      <span class="block mt-0.5 font-body text-body-sm text-primary tabular-nums"><?= e(format_price($ci['price'])) ?> للقطعة</span>
                     </div>
                     <form method="POST" class="flex items-center gap-2">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="update_qty">
+                      <input type="hidden" name="cart_key" value="<?= e($ci['cart_key']) ?>">
                       <input type="hidden" name="product_id" value="<?= (int)$ci['id'] ?>">
-                      <input type="number" name="quantity" min="1" max="99" value="<?= (int)$ci['qty'] ?>" class="w-16 rounded-full border-light-outline text-center font-mono text-body-md py-1.5">
+                      <input type="number" name="quantity" min="1" max="<?= max(1, min(99, (int)$ci['stock'])) ?>" value="<?= (int)$ci['qty'] ?>" class="w-16 rounded-full border-light-outline text-center font-mono text-body-md py-1.5">
                       <button type="submit" class="rounded-full bg-light-surface-container px-3 py-1.5 font-label text-label-sm hover:bg-light-surface-container-high">تحديث</button>
                     </form>
                     <div class="font-headline text-title-md text-light-on-surface tabular-nums min-w-[85px] text-left">
@@ -223,6 +254,7 @@ require __DIR__ . '/includes/head.php';
                     <form method="POST">
                       <?= csrf_field() ?>
                       <input type="hidden" name="action" value="remove">
+                      <input type="hidden" name="cart_key" value="<?= e($ci['cart_key']) ?>">
                       <input type="hidden" name="product_id" value="<?= (int)$ci['id'] ?>">
                       <button type="submit" aria-label="حذف" class="w-8 h-8 rounded-full text-light-on-surface-variant hover:bg-light-surface-container hover:text-error flex items-center justify-center">
                         <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>

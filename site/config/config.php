@@ -1,7 +1,7 @@
 <?php
 /**
  * Algrenta Football Academy — Core Configuration
- * Compatible with Hostinger Shared / Business Hosting (PHP 8.1+ & MySQL/MariaDB)
+ * Compatible with Hostinger Shared / Business Hosting (PHP 8.0+ recommended 8.1/8.2/8.3 & MySQL/MariaDB)
  */
 declare(strict_types=1);
 

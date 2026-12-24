@@ -45,7 +45,7 @@ function db(): PDO
         echo '.box{max-width:520px;background:#191617;border:1px solid #7D293C;border-radius:16px;padding:32px;text-align:center;}a{display:inline-block;margin-top:16px;background:#5B0E24;color:#fff;padding:12px 28px;border-radius:9999px;text-decoration:none;font-weight:700;}</style></head>';
         echo '<body><div class="box"><h1>تعذر الاتصال بقاعدة البيانات</h1>';
         echo '<p style="color:#D4D4D8;line-height:1.8;">تأكد من إعداد بيانات قاعدة البيانات بشكل صحيح في <code>config/config.local.php</code> أو قم بتشغيل معالج التثبيت.</p>';
-        if (is_file(__DIR__ . '/../install.php')) {
+        if (!$isInstalled && is_file(__DIR__ . '/../install.php')) {
             echo '<a href="' . e(url('install.php')) . '">فتح معالج التثبيت</a>';
         }
         echo '</div></body></html>';

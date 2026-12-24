@@ -28,7 +28,22 @@ if ($id <= 0 || !in_array($status, $allowed, true)) {
     json_response(['ok' => false, 'message' => 'بيانات غير صالحة.'], 422);
 }
 
+$check = db()->prepare('SELECT id, status FROM trial_bookings WHERE id = ? LIMIT 1');
+$check->execute([$id]);
+$row = $check->fetch();
+if (!$row) {
+    json_response(['ok' => false, 'message' => 'طلب الحجز غير موجود.'], 404);
+}
+
+if ((string)$row['status'] === $status) {
+    json_response(['ok' => true, 'status' => $status, 'unchanged' => true, 'message' => 'الحالة محدّثة مسبقاً.']);
+}
+
 $stmt = db()->prepare('UPDATE trial_bookings SET status = ? WHERE id = ?');
 $stmt->execute([$status, $id]);
 
-json_response(['ok' => true, 'status' => $status, 'message' => 'تم تحديث حالة الحجز بنجاح.']);
+if ($stmt->rowCount() <= 0) {
+    json_response(['ok' => false, 'message' => 'لم يتم تحديث أي سجل.'], 409);
+}
+
+json_response(['ok' => true, 'status' => $status, 'updated' => true, 'message' => 'تم تحديث حالة الحجز بنجاح.']);

@@ -46,7 +46,7 @@ require __DIR__ . '/includes/head.php';
               </span>
               <div>
                 <h3 class="font-headline text-title-md text-light-on-surface">الموقع</h3>
-                <p class="font-body text-body-sm text-light-on-surface-variant"><?= e(setting('branches_summary', 'الرياض • جدة • الدمام')) ?></p>
+                <p class="font-body text-body-sm text-light-on-surface-variant"><?= e(setting('branches_summary', 'فرع جدة — حي أبرق الرغامة')) ?></p>
               </div>
             </div>
             <div class="flex items-start gap-4">

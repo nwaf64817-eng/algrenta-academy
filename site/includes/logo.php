@@ -1,13 +1,35 @@
 <?php
 declare(strict_types=1);
 /**
- * Renders the canonical ALGRENTA ACADEMY shield SVG emblem.
- * Usage: render_algrenta_logo('w-20 h-20');
+ * Renders the site logo: either the custom uploaded image (from admin/media.php)
+ * or the canonical ALGRENTA ACADEMY shield SVG emblem, respecting logo_size (px).
  */
-function render_algrenta_logo(string $sizeClass = 'w-20 h-20'): string
+function render_algrenta_logo(string $sizeClass = 'w-20 h-20', bool $useCustomSize = true): string
 {
-    return '<div class="relative flex items-center justify-center ' . e($sizeClass) . ' shrink-0">'
-        . '<svg viewBox="0 0 120 130" class="w-full h-full drop-shadow-md" aria-hidden="true">'
+    $customImg = trim(setting('logo_image', ''));
+    $rawSize = (int)setting('logo_size', '72');
+    $logoSize = max(40, min(180, $rawSize > 0 ? $rawSize : 72));
+    $alt = setting('site_short_name', 'أكاديمية القرينتا');
+
+    $wrapperStyle = $useCustomSize ? ' style="height:' . $logoSize . 'px;width:auto;min-width:' . $logoSize . 'px;"' : '';
+    $wrapperClass = $useCustomSize
+        ? 'relative inline-flex items-center justify-center shrink-0'
+        : 'relative flex items-center justify-center ' . e($sizeClass) . ' shrink-0';
+
+    if ($customImg !== '' && !preg_match('/^(javascript|data|vbscript):/i', $customImg) && !str_starts_with($customImg, '//')) {
+        $src = image_url($customImg);
+        $imgStyle = $useCustomSize
+            ? ' style="height:' . $logoSize . 'px;width:auto;max-width:' . (int)round($logoSize * 2.4) . 'px;"'
+            : '';
+        $imgClass = $useCustomSize ? 'object-contain drop-shadow-md' : 'w-full h-full object-contain drop-shadow-md';
+        return '<div class="' . $wrapperClass . '"' . $wrapperStyle . '>'
+            . '<img src="' . e($src) . '" alt="' . e($alt) . '" class="' . $imgClass . '"' . $imgStyle . '>'
+            . '</div>';
+    }
+
+    $svgStyle = $useCustomSize ? ' style="height:' . $logoSize . 'px;width:' . $logoSize . 'px;"' : '';
+    return '<div class="' . $wrapperClass . '"' . $wrapperStyle . '>'
+        . '<svg viewBox="0 0 120 130" class="w-full h-full drop-shadow-md"' . $svgStyle . ' aria-hidden="true">'
         . '<path d="M60 18 L108 32 L103 78 C99 102 80 118 60 126 C40 118 21 102 17 78 L12 32 Z" class="fill-stadium-dark stroke-light-surface" stroke-width="4" stroke-linejoin="round"></path>'
         . '<path d="M60 22 L16 34 L20 76 C23 94 35 107 52 117 L60 22 Z" class="fill-primary"></path>'
         . '<path d="M60 25 L101 37 L96 76 C93 96 77 110 60 118 C43 110 27 96 24 76 L19 37 Z" fill="none" class="stroke-light-surface/40" stroke-width="1.5"></path>'

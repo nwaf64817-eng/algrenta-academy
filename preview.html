@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>أكاديمية القرينتا لكرة القدم — الموقع + لوحة الإدارة + بوابة اللاعب</title>
+  <title>أكاديمية القرينتا الرياضية — جدة</title>
+  <meta name="theme-color" content="#5B0E24">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="القرينتا">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="site/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="site/assets/icons/icon-192.png">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -56,7 +64,13 @@
     [hidden] { display: none !important; }
     .view-section { display: none; }
     .view-section.active { display: block; }
-    @media print { .no-print { display: none !important; } }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      .no-print { display: none !important; }
+      body.printing-invoice > *:not(#invoice-print-sheet) { display: none !important; }
+      body.printing-invoice { background: #fff !important; color: #111113 !important; }
+      body.printing-invoice #invoice-print-sheet { display: block !important; position: static !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
@@ -141,7 +155,7 @@
             <li><button type="button" onclick="nav('shop')" class="hover:text-white">متجر الأكاديمية</button></li>
             <li><button type="button" onclick="nav('cart')" class="hover:text-white">سلة التسوق</button></li>
             <li><button type="button" onclick="nav('calendar')" class="hover:text-white">التقويم والملاعب</button></li>
-            <li><button type="button" onclick="nav('portal', 'profile')" class="hover:text-white">بوابة اللاعب وولي الأمر</button></li>
+            <li><a href="portal.html" class="hover:text-white">بوابة ولي الأمر واللاعب</a></li>
           </ul>
         </div>
         <div class="space-y-2.5">
@@ -149,94 +163,47 @@
           <p dir="ltr" id="footer-phone" class="text-right font-mono text-body-sm text-on-stadium-muted"></p>
           <p id="footer-email" class="text-body-sm text-on-stadium-muted"></p>
           <p id="footer-address" class="text-body-sm text-on-stadium-muted"></p>
+          <div id="footer-social" class="flex flex-wrap items-center gap-2 pt-2"></div>
+          <button type="button" onclick="window.openAlgrentaInstallPrompt && window.openAlgrentaInstallPrompt()" class="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-stadium-surface border border-white/20 hover:border-primary-container hover:bg-primary text-white px-4 py-2 font-headline text-label-sm transition-colors">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">install_mobile</span>
+            <span>تثبيت التطبيق على الجوال</span>
+          </button>
         </div>
       </div>
       <div id="footer-copy" class="bg-primary text-white py-3 px-6 text-center text-label-sm"></div>
     </footer>
   </div>
 
-  <!-- PORTAL SHELL (CLIENT / PLAYER DASHBOARD) -->
-  <div id="portal-shell" class="hidden min-h-screen bg-light-surface-container-low">
-    <div class="min-h-screen flex flex-col lg:flex-row">
-      <aside class="no-print w-full lg:w-72 shrink-0 bg-stadium-dark text-white flex flex-col justify-between border-l border-dark-outline-variant">
-        <div class="p-6 flex flex-col gap-6">
-          <div class="flex items-center gap-3 pb-4 border-b border-dark-outline-variant">
-            <div class="w-14 h-14" data-logo></div>
-            <div>
-              <div class="font-headline text-title-md" id="portal-brand">أكاديمية القرينتا</div>
-              <div class="text-label-sm text-on-stadium-muted">بوابة اللاعب وولي الأمر</div>
-            </div>
-          </div>
-          <nav id="portal-nav" class="flex flex-col gap-1 font-label text-label-lg"></nav>
-        </div>
-        <div class="p-6 border-t border-dark-outline-variant flex flex-col gap-2.5">
-          <button type="button" onclick="nav('home')" class="flex items-center justify-center gap-2 rounded-full border border-white/30 py-2.5 font-headline text-label-md hover:bg-stadium-surface"><span class="material-symbols-outlined text-title-md">open_in_new</span><span>العودة للموقع</span></button>
-        </div>
-      </aside>
-      <div class="flex-1 flex flex-col min-w-0">
-        <header id="portal-header" class="bg-white border-b border-light-outline-variant px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4"></header>
-        <main id="portal-content" class="p-6 lg:p-8 flex flex-col gap-6"></main>
+  <!-- PORTAL SHELL (DEDICATED BRIGHT VISITOR / CLIENT / PLAYER EXPERIENCE — NO ADMIN/COACH SIDEBAR) -->
+  <div id="portal-shell" class="hidden min-h-screen bg-light-surface-container-low flex flex-col">
+    <div id="portal-header" class="no-print bg-gradient-to-l from-primary via-primary-container to-primary text-white shadow-md"></div>
+    <div class="no-print bg-white border-b border-light-outline-variant sticky top-0 z-30 shadow-sm">
+      <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <nav id="portal-nav" class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1"></nav>
       </div>
+    </div>
+    <main id="portal-content" class="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6"></main>
+    <footer class="no-print bg-white border-t border-light-outline-variant py-5 px-6 text-center text-body-sm text-light-on-surface-variant">
+      <span>أكاديمية القرينتا الرياضية — بوابة العضو وولي الأمر • فرع جدة — حي أبرق الرغامة</span>
+    </footer>
+  </div>
+
+  <!-- Single Customer Invoice Modal (Preview + Print ONLY this customer) -->
+  <div id="invoice-modal" hidden class="no-print fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeInvoiceModal()">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-light-outline-variant">
+      <div class="sticky top-0 z-10 bg-stadium-dark text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3 rounded-t-2xl">
+        <div class="font-headline text-title-md">معاينة الفاتورة المستقلة</div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="printSingleInvoice()" class="inline-flex items-center gap-1.5 rounded-full bg-primary hover:bg-primary-container text-white px-5 py-2 font-headline text-label-sm"><span class="material-symbols-outlined text-body-md">print</span><span>طباعة الفاتورة / PDF</span></button>
+          <button type="button" onclick="closeInvoiceModal()" class="rounded-full bg-white/15 hover:bg-white/25 text-white px-4 py-2 font-headline text-label-sm">إغلاق</button>
+        </div>
+      </div>
+      <div id="invoice-modal-body" class="p-6 sm:p-8 bg-white"></div>
     </div>
   </div>
 
-  <!-- ADMIN LOGIN GATE (Hidden unless #manage-algrenta is opened) -->
-  <div id="admin-login-shell" class="hidden min-h-screen bg-stadium-dark text-white flex items-center justify-center p-6 relative overflow-hidden">
-    <img src="site/assets/images/algrenta-hero-1.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20">
-    <div class="absolute inset-0 bg-stadium-dark/80"></div>
-    <div class="relative z-10 w-full max-w-md rounded-2xl bg-white text-light-on-surface shadow-2xl p-8 flex flex-col gap-6 border border-primary/20">
-      <div class="flex flex-col items-center text-center gap-3">
-        <div class="w-20 h-20" data-logo></div>
-        <h1 class="font-headline text-headline-md text-light-on-surface">دخول لوحة الإدارة</h1>
-        <p class="font-body text-body-sm text-light-on-surface-variant">سجّل الدخول باسم المستخدم أو البريد الإلكتروني وكلمة المرور.</p>
-      </div>
-      <div id="admin-login-error" class="hidden rounded-lg bg-error text-white px-4 py-3 font-headline text-label-md"></div>
-      <form id="admin-login-form" onsubmit="adminLoginSubmit(event)" class="flex flex-col gap-4">
-        <div class="flex flex-col gap-1.5">
-          <label for="adm-login-id" class="font-headline text-label-md text-light-on-surface">اسم المستخدم أو البريد الإلكتروني</label>
-          <input id="adm-login-id" name="identifier" type="text" required autocomplete="username" placeholder="algrenta_admin أو admin@algrenta-academy.sa" class="w-full rounded-full bg-light-surface-container-low border border-light-outline px-5 py-3 font-body text-body-md text-light-on-surface focus:ring-2 focus:ring-primary focus:border-primary" dir="ltr">
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <label for="adm-login-pass" class="font-headline text-label-md text-light-on-surface">كلمة المرور</label>
-          <div class="relative">
-            <input id="adm-login-pass" name="password" type="password" required autocomplete="current-password" placeholder="••••••••••••" class="w-full rounded-full bg-light-surface-container-low border border-light-outline px-5 pl-12 py-3 font-body text-body-md text-light-on-surface focus:ring-2 focus:ring-primary focus:border-primary" dir="ltr">
-            <button type="button" onclick="toggleLoginPass()" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-primary p-1"><span id="adm-pass-eye" class="material-symbols-outlined text-title-md">visibility</span></button>
-          </div>
-        </div>
-        <button type="submit" class="w-full rounded-full bg-primary text-white py-3.5 font-headline text-label-lg hover:bg-primary-container transition-colors mt-1">دخول لوحة التحكم</button>
-      </form>
-      <div class="pt-4 border-t border-light-outline-variant text-center">
-        <button type="button" onclick="nav('home')" class="inline-flex items-center justify-center gap-1 text-light-on-surface-variant hover:text-primary font-headline text-label-md"><span class="material-symbols-outlined text-title-md">arrow_forward</span><span>العودة إلى الموقع الرئيسي</span></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN SHELL (COMPLETE SITE CONTROL DASHBOARD) -->
-  <div id="admin-shell" class="hidden min-h-screen bg-light-surface-container-low">
-    <div class="min-h-screen flex flex-col lg:flex-row">
-      <aside class="no-print w-full lg:w-72 shrink-0 bg-stadium-dark text-white flex flex-col justify-between border-l border-dark-outline-variant">
-        <div class="p-6 flex flex-col gap-6">
-          <div class="flex items-center gap-3 pb-4 border-b border-dark-outline-variant">
-            <div class="w-14 h-14" data-logo></div>
-            <div>
-              <div class="font-headline text-title-md" id="admin-brand">أكاديمية القرينتا</div>
-              <div class="text-label-sm text-on-stadium-muted">لوحة تحكم الإدارة الكاملة</div>
-            </div>
-          </div>
-          <nav id="admin-nav" class="flex flex-col gap-1 font-label text-label-lg"></nav>
-        </div>
-        <div class="p-6 border-t border-dark-outline-variant flex flex-col gap-2.5">
-          <button type="button" onclick="nav('home')" class="flex items-center justify-center gap-2 rounded-full border border-white/30 py-2.5 font-headline text-label-md hover:bg-stadium-surface"><span class="material-symbols-outlined text-title-md">open_in_new</span><span>زيارة الموقع الرئيسي</span></button>
-          <button type="button" onclick="nav('portal', 'profile')" class="flex items-center justify-center gap-2 rounded-full bg-stadium-surface py-2 font-headline text-label-sm text-on-stadium-muted hover:text-white"><span class="material-symbols-outlined text-body-md">person</span><span>معاينة بوابة اللاعب</span></button>
-          <button type="button" onclick="adminLogout()" class="flex items-center justify-center gap-2 rounded-full bg-error/20 border border-error/50 py-2 font-headline text-label-sm text-white hover:bg-error transition-colors"><span class="material-symbols-outlined text-body-md">logout</span><span>تسجيل الخروج</span></button>
-        </div>
-      </aside>
-      <div class="flex-1 flex flex-col min-w-0">
-        <header id="admin-header" class="bg-white border-b border-light-outline-variant px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4"></header>
-        <main id="admin-content" class="p-6 lg:p-8 flex flex-col gap-6"></main>
-      </div>
-    </div>
-  </div>
+  <!-- Dedicated Print Container (ONLY this element prints) -->
+  <div id="invoice-print-sheet" class="hidden"></div>
 
   <!-- Article Modal -->
   <div id="article-modal" hidden class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
@@ -257,7 +224,7 @@
   (function () {
     'use strict';
 
-    const STORE_KEY = 'algrenta_academy_state_v8';
+    const STORE_KEY = 'algrenta_academy_state_v13';
     const DEFAULT_ADMIN_AUTH = {
       username: 'algrenta_admin',
       email: 'admin@algrenta-academy.sa',
@@ -281,16 +248,23 @@
     const fmtPrice = n => `${Number(n || 0).toLocaleString('en-US')} ${state.settings.currency}`;
     const MAP_EMBED_URL = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3712.2330144000066!2d39.3002864!3d21.4985911!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x15c3cd821d5d5b47%3A0x98a3c28e079b0ada!2z2YXYs9io2K0g2KfZhNmC2LHZitmG2KrYpyDYp9mE2KrYudmE2YrZhdmK!5e0!3m2!1sar!2ssa!4v1797879795952!5m2!1sar!2ssa';
     const MAP_SHARE_URL = 'https://share.google/7cgsrtng9QThzbzFa';
-    const mapCard = (h = 'h-[360px] md:h-[420px]') => `<div data-reveal class="rounded-xl bg-white border border-light-outline-variant shadow-md overflow-hidden">
+    const mapCard = (h = 'h-[360px] md:h-[420px]') => {
+      const mTitle = state.settings.mapTitle || 'ملعب أكاديمية القرينتا التعليمي';
+      const rawEmbed = String(state.settings.mapEmbedUrl || '').trim();
+      const mEmbed = (rawEmbed.startsWith('https://www.google.com/maps/embed') || rawEmbed.startsWith('https://maps.google.com/')) ? rawEmbed : MAP_EMBED_URL;
+      const rawShare = String(state.settings.mapShareUrl || '').trim();
+      const mShare = /^https:\/\//i.test(rawShare) ? rawShare : MAP_SHARE_URL;
+      return `<div data-reveal class="rounded-xl bg-white border border-light-outline-variant shadow-md overflow-hidden">
       <div class="px-6 py-4 bg-stadium-dark text-white flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="pulse-badge w-10 h-10 rounded-full bg-primary-container text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">location_on</span></span>
-          <div><h3 class="font-headline text-title-md">ملعب أكاديمية القرينتا التعليمي</h3><span class="text-label-sm text-on-stadium-muted">خريطة تفاعلية مباشرة • اضغط للحصول على الاتجاهات</span></div>
+          <div><h3 class="font-headline text-title-md">${esc(mTitle)}</h3><span class="text-label-sm text-on-stadium-muted">خريطة تفاعلية مباشرة • اضغط للحصول على الاتجاهات</span></div>
         </div>
-        <a href="${MAP_SHARE_URL}" target="_blank" rel="noopener noreferrer" class="btn-sheen inline-flex items-center gap-2 rounded-full bg-primary text-white px-5 py-2 font-headline text-label-sm hover:bg-primary-container transition-colors"><span class="material-symbols-outlined text-body-md">directions</span><span>افتح في خرائط Google</span></a>
+        <a href="${esc(mShare)}" target="_blank" rel="noopener noreferrer" class="btn-sheen inline-flex items-center gap-2 rounded-full bg-primary text-white px-5 py-2 font-headline text-label-sm hover:bg-primary-container transition-colors"><span class="material-symbols-outlined text-body-md">directions</span><span>افتح في خرائط Google</span></a>
       </div>
-      <div class="relative w-full ${h} bg-light-surface-container"><iframe src="${MAP_EMBED_URL}" class="w-full h-full border-0" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="ملعب أكاديمية القرينتا التعليمي"></iframe></div>
+      <div class="relative w-full ${h} bg-light-surface-container"><iframe src="${esc(mEmbed)}" class="w-full h-full border-0" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="${esc(mTitle)}"></iframe></div>
     </div>`;
+    };
 
     const defaultState = () => ({
       settings: {
@@ -300,8 +274,8 @@
         announcementCta: 'احجز الآن',
         phone: '+966 50 123 4567',
         email: 'coach@algrenta-academy.sa',
-        address: 'الرياض، المملكة العربية السعودية',
-        branchesSummary: 'الرياض • جدة • الدمام',
+        address: 'جدة — حي أبرق الرغامة، المملكة العربية السعودية',
+        branchesSummary: 'فرع جدة — حي أبرق الرغامة',
         currency: 'ر.س',
         footerBio: 'وجهة رياضية متكاملة تجمع بين أكاديميات كرة القدم، ملاعب البادل، صالات كرة السلة، والمسابح الأولمبية منذ 2014.',
         copyright: '© 2026 أكاديمية القرينتا الرياضية. جميع الحقوق محفوظة.',
@@ -311,6 +285,17 @@
         tickerBg: '#5B0E24',
         tickerColor: '#FFFFFF',
         tickerSpeed: 28,
+        logoImage: '',
+        logoSize: 72,
+        whatsapp: '966501234567',
+        instagram: '',
+        twitter: '',
+        tiktok: '',
+        snapchat: '',
+        youtube: '',
+        mapTitle: 'ملعب أكاديمية القرينتا التعليمي — جدة',
+        mapEmbedUrl: MAP_EMBED_URL,
+        mapShareUrl: MAP_SHARE_URL,
       },
       slides: [
         { id: 1, badge: 'أكاديمية القرينتا الرياضية • كرة قدم • بادل • سلة • مسابح', title: 'مجمعك الرياضي المتكامل!', sub: 'كرة القدم، ملاعب البادل البانورامية، صالات كرة السلة المكيفة، والمسابح الأولمبية الدافئة — تجربة تدريبية وترفيهية عالمية المستوى.', img: 'site/assets/images/algrenta-hero-1.jpg', cta1: 'احجز حصتك أو ملعبك', cta1Page: 'contact', cta2: 'تصفح جميع الرياضات', cta2Page: 'programs' },
@@ -331,18 +316,36 @@
         sportPool: 'site/assets/images/algrenta-pool.jpg',
       },
       branches: [
-        { id: 1, name: 'الرياض — حي النرجس', city: 'الرياض', desc: 'ملاعب عشب صناعي معتمد من الفيفا مع صالة صالات مكيفة ومواقف مجانية.', address: 'طريق الملك سلمان، حي النرجس' },
-        { id: 2, name: 'جدة — أبحر الشمالية', city: 'جدة', desc: 'ملعبان خارجيان بإضاءة ليلية احترافية ومنطقة انتظار مجهزة لأولياء الأمور.', address: 'كورنيش أبحر الشمالية، جدة' },
-        { id: 3, name: 'الدمام — حي الشاطئ', city: 'الدمام', desc: 'صالة رياضية مغلقة ومكيفة بالكامل لتدريبات كرة الصالات طوال العام.', address: 'طريق الخليج، حي الشاطئ' },
+        { id: 1, name: 'جدة — حي أبرق الرغامة', city: 'جدة', desc: 'مجمع أكاديمية القرينتا الرياضي المتكامل في جدة: ملاعب كرة قدم عشب صناعي معتمد، ملاعب بادل بانورامية، صالة كرة سلة، ومسابح تعليمية داخلية بإشراف مدربين معتمدين.', address: 'طريق الملك عبدالله الفرعي، حي أبرق الرغامة، خلف قاعة درة الأفراح، جدة 21458' },
       ],
       programs: [
-        { id: 1, title: 'براعم القرينتا', age: '3–5 سنوات', price: 180, period: 'شهرياً', capacity: 120, enrolled: 98, featured: true, features: ['حصة واحدة أسبوعياً (45 دقيقة)', 'تعلّم ممتع قائم على اللعب', 'التوازن والتنسيق الحركي', 'متابعة تفاعلية مع أولياء الأمور'] },
-        { id: 2, title: 'ناشئو القرينتا', age: '6–12 سنة', price: 220, period: 'شهرياً', capacity: 280, enrolled: 263, featured: true, features: ['حصتان أسبوعياً (60 دقيقة)', 'التحكم والتمرير والتسديد المتقن', 'مباريات مصغرة لتطوير الرؤية', 'تقارير تقييم دورية'] },
-        { id: 3, title: 'نخبة القرينتا', age: '13–17 سنة', price: 250, period: 'شهرياً', capacity: 220, enrolled: 167, featured: true, features: ['3 حصص أسبوعياً (75 دقيقة)', 'الوعي التكتيكي وسرعة الأداء', 'الإعداد البدني واللياقة التنافسية', 'تأهيل لاختبارات الأندية الرسمية'] },
-        { id: 4, title: 'محترفو القرينتا', age: '18–23 سنة', price: 300, period: 'شهرياً', capacity: 160, enrolled: 130, featured: false, features: ['تدريب بدني وفني عالي الشدة', 'تحليل أداء بالفيديو', 'مباريات ودية مع فرق أندية', 'خطة تغذية مخصصة'] },
-        { id: 5, title: 'ملاعب وأكاديمية البادل', age: 'جميع الأعمار', price: 240, period: 'شهرياً', capacity: 100, enrolled: 78, featured: true, features: ['ملاعب زجاجية بانورامية', 'تدريب فردي وجماعي', 'توفير مضارب وكرات بادل', 'حجز بالساعة أو باقة شهرية'] },
-        { id: 6, title: 'أكاديمية كرة السلة', age: '6–23 سنة', price: 220, period: 'شهرياً', capacity: 120, enrolled: 94, featured: true, features: ['صالة داخلية مكيفة بأرضية خشبية', 'المراوغة والتسديد والتمرير', 'دوريات وبطولات شهرية', 'مدربون معتمدون'] },
-        { id: 7, title: 'مدرسة السباحة والمسابح', age: '4–23 سنة', price: 260, period: 'شهرياً', capacity: 110, enrolled: 88, featured: true, features: ['مسابح داخلية دافئة ومكيفة', 'تعليم السباحة حتى الاحتراف', 'إشراف منقذين ومدربين معتمدين', 'مسارات للأطفال والشباب'] },
+        { id: 1, title: 'براعم القرينتا', age: '3–5 سنوات', price: 180, period: 'شهرياً', capacity: 120, enrolled: 98, featured: true, img: 'site/assets/images/algrenta-prog-cubs.jpg', features: ['حصة واحدة أسبوعياً (45 دقيقة)', 'تعلّم ممتع قائم على اللعب', 'التوازن والتنسيق الحركي', 'متابعة تفاعلية مع أولياء الأمور'] },
+        { id: 2, title: 'ناشئو القرينتا', age: '6–12 سنة', price: 220, period: 'شهرياً', capacity: 280, enrolled: 263, featured: true, img: 'site/assets/images/algrenta-prog-youth.jpg', features: ['حصتان أسبوعياً (60 دقيقة)', 'التحكم والتمرير والتسديد المتقن', 'مباريات مصغرة لتطوير الرؤية', 'تقارير تقييم دورية'] },
+        { id: 3, title: 'نخبة القرينتا', age: '13–17 سنة', price: 250, period: 'شهرياً', capacity: 220, enrolled: 167, featured: true, img: 'site/assets/images/algrenta-prog-elite.jpg', features: ['3 حصص أسبوعياً (75 دقيقة)', 'الوعي التكتيكي وسرعة الأداء', 'الإعداد البدني واللياقة التنافسية', 'تأهيل لاختبارات الأندية الرسمية'] },
+        { id: 4, title: 'محترفو القرينتا', age: '18–23 سنة', price: 300, period: 'شهرياً', capacity: 160, enrolled: 130, featured: false, img: 'site/assets/images/algrenta-prog-pro.jpg', features: ['تدريب بدني وفني عالي الشدة', 'تحليل أداء بالفيديو', 'مباريات ودية مع فرق أندية', 'خطة تغذية مخصصة'] },
+        { id: 5, title: 'ملاعب وأكاديمية البادل', age: 'جميع الأعمار', price: 240, period: 'شهرياً', capacity: 100, enrolled: 78, featured: true, img: 'site/assets/images/algrenta-padel.jpg', features: ['ملاعب زجاجية بانورامية', 'تدريب فردي وجماعي', 'توفير مضارب وكرات بادل', 'حجز بالساعة أو باقة شهرية'] },
+        { id: 6, title: 'أكاديمية كرة السلة', age: '6–23 سنة', price: 220, period: 'شهرياً', capacity: 120, enrolled: 94, featured: true, img: 'site/assets/images/algrenta-basketball.jpg', features: ['صالة داخلية مكيفة بأرضية خشبية', 'المراوغة والتسديد والتمرير', 'دوريات وبطولات شهرية', 'مدربون معتمدون'] },
+        { id: 7, title: 'مدرسة السباحة والمسابح', age: '4–23 سنة', price: 260, period: 'شهرياً', capacity: 110, enrolled: 88, featured: true, img: 'site/assets/images/algrenta-pool.jpg', features: ['مسابح داخلية دافئة ومكيفة', 'تعليم السباحة حتى الاحتراف', 'إشراف منقذين ومدربين معتمدين', 'مسارات للأطفال والشباب'] },
+      ],
+      services: [
+        { id: 1, title: 'التدريب الفردي المكثف (1 على 1)', desc: 'جلسات خاصة مصممة لتطوير مهارات اللاعب الفردية وسرعته ودقة التسديد مع مدرب معتمد.', priceLabel: 'ابتداءً من 150 ر.س', img: 'site/assets/images/algrenta-about-pitch.jpg' },
+        { id: 2, title: 'صالة اللياقة والاستشفاء الرياضي', desc: 'صالة حديثة لتقوية العضلات وبرامج التأهيل والاستشفاء الرياضي للاعبين والأعضاء.', priceLabel: 'ضمن باقات النخبة', img: 'site/assets/images/algrenta-gym-service.jpg' },
+        { id: 3, title: 'حجز الملاعب بالساعة والبطولات', desc: 'احجز ملاعب كرة القدم أو البادل البانورامية أو صالة السلة لمباريات الفرق والبطولات الخاصة.', priceLabel: 'حجز مرن بالساعة', img: 'site/assets/images/algrenta-facility.jpg' },
+        { id: 4, title: 'تحليل الأداء وتقارير التطور', desc: 'تصوير وتحليل فني للمباريات مع تقارير شهرية مفصلة تُعرض مباشرة في بوابة اللاعب.', priceLabel: 'مجاني للأعضاء', img: 'site/assets/images/algrenta-champions.jpg' },
+      ],
+      sports: [
+        { id: 1, title: 'كرة القدم', badge: 'ملاعب FIFA', icon: 'sports_soccer', shortDesc: 'ملاعب عشب صناعي معتمد وبرامج من البراعم حتى المحترفين.', fullDesc: 'تقدم أكاديمية القرينتا بيئة تدريبية متكاملة لكرة القدم وكرة الصالات في جدة — حي أبرق الرغامة، على ملاعب عشب صناعي معتمد بإضاءة ليلية احترافية ومناهج حديثة بإشراف مدربين مرخصين (UEFA / AFC).', features: ['ملاعب عشب صناعي معتمد FIFA', 'مجموعات صغيرة (بحد أقصى 8 لاعبين لكل مدرب)', 'تدريبات فنية وتكتيكية وتحليل أداء', 'مباريات ودية وتقييمات شهرية ببوابة اللاعب'], ageRange: '3–23 سنة', schedule: 'الأحد إلى السبت • 4:00 م – 9:00 م', priceLabel: 'ابتداءً من 180 ر.س / شهرياً', img: 'site/assets/images/algrenta-hero-1.jpg' },
+        { id: 2, title: 'ملاعب البادل', badge: 'بانورامية', icon: 'sports_tennis', shortDesc: 'ملاعب زجاجية بانورامية بإضاءة ليلية وتدريب وحجز مباشر.', fullDesc: 'ملاعب بادل زجاجية بانورامية حديثة مصممة وفق أعلى المعايير العالمية مع إضاءة LED ليلية مريحة، وحصص تدريب فردية وجماعية لجميع المستويات، مع إمكانية الحجز بالساعة أو بالاشتراك الشهري.', features: ['ملاعب زجاجية بانورامية معتمدة', 'إضاءة ليلية احترافية بدون وهج', 'توفير مضارب وكرات بادل احترافية', 'حصص تدريب للمبتدئين والمتقدمين وبطولات شهرية'], ageRange: 'جميع الأعمار', schedule: 'يومياً • 4:00 م – 12:00 ص', priceLabel: 'ابتداءً من 240 ر.س / شهرياً أو بالساعة', img: 'site/assets/images/algrenta-padel.jpg' },
+        { id: 3, title: 'كرة السلة', badge: 'صالة مكيفة', icon: 'sports_basketball', shortDesc: 'صالة داخلية مكيفة بأرضية خشبية معتمدة ومدربين متخصصين.', fullDesc: 'صالة كرة سلة داخلية مكيفة بالكامل بأرضية خشبية احترافية، تركز على مهارات المراوغة والتمرير والتسديد والتمركز الدفاعي والهجومي وتنظيم دوريات تنافسية للشباب والناشئين.', features: ['صالة مغلقة مكيفة طوال العام', 'أرضية خشبية عالية الجودة ومانعة للانزلاق', 'تطوير مهارات المراوغة والتسديد الثلاثي', 'بطولات ودوريات داخلية شهرية'], ageRange: '6–23 سنة', schedule: 'الأحد، الثلاثاء، الخميس • 4:30 م – 8:30 م', priceLabel: '220 ر.س / شهرياً', img: 'site/assets/images/algrenta-basketball.jpg' },
+        { id: 4, title: 'المسابح والسباحة', badge: 'أولمبية دافئة', icon: 'pool', shortDesc: 'مسابح داخلية دافئة ومنظمة لتعليم السباحة وتطوير اللياقة.', fullDesc: 'مسابح داخلية حديثة ومكيفة بنظام تنقية متطور وإشراف مستمر من منقذين ومدربين معتمدين، لتعليم السباحة من الصفر حتى الاحتراف وبناء اللياقة البدنية في بيئة آمنة وراقية.', features: ['مسابح داخلية دافئة ومكيفة', 'نظام تنقية وتعقيم حديث للمياه', 'إشراف منقذين ومدربين معتمدين', 'مسارات منفصلة للأطفال والناشئين والشباب'], ageRange: '4–23 سنة', schedule: 'يومياً • 4:00 م – 9:30 م', priceLabel: '260 ر.س / شهرياً', img: 'site/assets/images/algrenta-pool.jpg' },
+      ],
+      facilities: [
+        { id: 1, title: 'ملاعب كرة القدم الخارجية', desc: 'ملاعب عشب صناعي معتمد FIFA بإضاءة ليلية احترافية ومناطق تدريب متكاملة.', images: ['site/assets/images/algrenta-hero-1.jpg', 'site/assets/images/algrenta-about-pitch.jpg', 'site/assets/images/algrenta-prog-elite.jpg'] },
+        { id: 2, title: 'ملاعب البادل البانورامية', desc: 'ملاعب بادل زجاجية بانورامية حديثة بإضاءة ليلية مريحة وحجز مرن.', images: ['site/assets/images/algrenta-padel.jpg', 'site/assets/images/algrenta-padel-racket.jpg'] },
+        { id: 3, title: 'صالة كرة السلة المكيفة', desc: 'صالة داخلية مكيفة بالكامل بأرضية خشبية معتمدة ومدرجات مريحة.', images: ['site/assets/images/algrenta-basketball.jpg'] },
+        { id: 4, title: 'المسبح الداخلي الدافئ', desc: 'مسابح داخلية دافئة بنظام تنقية حديث وإشراف مدربين ومنقذين معتمدين.', images: ['site/assets/images/algrenta-pool.jpg', 'site/assets/images/algrenta-real-pool-1.jpg'] },
+        { id: 5, title: 'تتويج أبطال القرينتا', desc: 'لقطات من بطولاتنا الداخلية ومنصات التتويج والاحتفال بإنجازات لاعبينا.', images: ['site/assets/images/algrenta-champions.jpg'] },
+        { id: 6, title: 'المجمع الرياضي المتكامل', desc: 'نظرة شاملة على مجمع أكاديمية القرينتا في جدة — حي أبرق الرغامة.', images: ['site/assets/images/algrenta-facility.jpg', 'site/assets/images/algrenta-gym-service.jpg'] },
       ],
       coaches: [
         { id: 1, name: 'كابتن خالد السبيعي', title: 'المدير الفني', license: 'UEFA A', bio: 'خبرة 12 عاماً في تدريب الناشئين والشباب وتطوير المهارات الفردية.', init: 'خ', bg: 'bg-primary' },
@@ -351,7 +354,7 @@
       ],
       products: [
         { id: 1, name: 'قميص تدريب القرينتا الرسمي', cat: 'apparel', price: 95, discount: 15, stock: 45, img: 'site/assets/images/algrenta-jersey-pro.jpg', desc: 'قميص التدريب الرسمي بخامة رياضية عالية التهوية تمتص العرق.' },
-        { id: 2, name: 'كرة قدم صالات احترافية', cat: 'gear', price: 135, discount: 10, stock: 30, img: 'site/assets/images/product-ball.png', desc: 'كرة صالات معتمدة مقاس 4 منخفضة الارتداد لتحكم مثالي.' },
+        { id: 2, name: 'كرة قدم صالات احترافية', cat: 'gear', price: 135, discount: 10, stock: 30, img: 'site/assets/images/algrenta-ball-pro.jpg', desc: 'كرة صالات معتمدة مقاس 4 منخفضة الارتداد لتحكم مثالي.' },
         { id: 3, name: 'حذاء كرة قدم رياضي', cat: 'apparel', price: 175, discount: 12, stock: 22, img: 'site/assets/images/product-boots.png', desc: 'حذاء خفيف الوزن يوفر ثباتاً ممتازاً على العشب الصناعي.' },
         { id: 4, name: 'طقم أقماع تدريب (20 قطعة)', cat: 'gear', price: 60, discount: 15, stock: 60, img: 'site/assets/images/product-cones.png', desc: 'أقماع مرنة متعددة الألوان لتمارين الرشاقة والسرعة.' },
         { id: 5, name: 'باقة تجهيزات القرينتا المتكاملة', cat: 'apparel', price: 240, discount: 17, stock: 18, img: 'site/assets/images/brand-board.jpg', desc: 'القميص الرسمي + الكاب + الوشاح + زجاجة المياه الرياضية.' },
@@ -369,29 +372,29 @@
         { id: 4, title: 'عقلية كرة القدم: صناعة الأبطال', cat: 'علم النفس', author: 'كابتن سعد الحربي', date: '26 نوفمبر 2026', img: 'site/assets/images/hero-match.png', featured: false, excerpt: 'كيف نبني ثقة اللاعب بنفسه ومرونته الذهنية لتجاوز الخسارة.', content: 'الثبات الذهني هو ما يصنع الفارق بين الموهبة العابرة واللاعب المحترف المستمر.' },
       ],
       schedule: [
-        { id: 1, day: 'الأحد', city: 'الرياض', slot1: '4:30 – 5:30 م (براعم 3–5)', slot2: '6:00 – 7:15 م (ناشئين 6–12)', venue: 'مجمع شمال الرياض — النرجس' },
-        { id: 2, day: 'الثلاثاء', city: 'جدة', slot1: '5:00 – 6:15 م (ناشئين 6–12)', slot2: '6:30 – 7:45 م (نخبة 13–17)', venue: 'مجمع جدة الرياضي — أبحر' },
-        { id: 3, day: 'الخميس', city: 'الدمام', slot1: '4:30 – 5:45 م (نخبة 13–17)', slot2: '6:00 – 7:30 م (محترفون 18–23)', venue: 'مجمع الدمام الداخلي — الشاطئ' },
-        { id: 4, day: 'السبت', city: 'الكل', slot1: '4:00 – 5:00 م (حصص تجريبية)', slot2: '5:30 – 7:00 م (مباريات ودية)', venue: 'جميع الفروع' },
+        { id: 1, day: 'الأحد', city: 'جدة', slot1: '4:30 – 5:30 م (براعم 3–5)', slot2: '6:00 – 7:15 م (ناشئين 6–12)', venue: 'مجمع القرينتا — جدة (حي أبرق الرغامة)' },
+        { id: 2, day: 'الثلاثاء', city: 'جدة', slot1: '5:00 – 6:15 م (ناشئين 6–12)', slot2: '6:30 – 7:45 م (نخبة 13–17)', venue: 'مجمع القرينتا — جدة (حي أبرق الرغامة)' },
+        { id: 3, day: 'الخميس', city: 'جدة', slot1: '4:30 – 5:45 م (نخبة 13–17)', slot2: '6:00 – 7:30 م (محترفون 18–23)', venue: 'مجمع القرينتا — جدة (حي أبرق الرغامة)' },
+        { id: 4, day: 'السبت', city: 'جدة', slot1: '4:00 – 5:00 م (حصص تجريبية)', slot2: '5:30 – 7:00 م (مباريات ودية وبادل وسباحة)', venue: 'مجمع القرينتا — جدة (حي أبرق الرغامة)' },
       ],
       trials: [
-        { id: 1, name: 'راشد المالكي', phone: '0551234501', email: 'rashed@example.com', program: 'ناشئو القرينتا (6–12)', branch: 'الرياض — حي النرجس', message: 'أرغب في تسجيل ابني (10 سنوات).', status: 'pending' },
-        { id: 2, name: 'سلمان الحربي', phone: '0551234502', email: 'salman@example.com', program: 'نخبة القرينتا (13–17)', branch: 'جدة — أبحر الشمالية', message: 'لاعب وسط يبحث عن برنامج نخبة.', status: 'pending' },
-        { id: 3, name: 'بدر العنزي', phone: '0551234503', email: 'bader@example.com', program: 'براعم القرينتا (3–5)', branch: 'الدمام — حي الشاطئ', message: 'حصة تجريبية يوم السبت.', status: 'confirmed' },
-        { id: 4, name: 'نواف الزهراني', phone: '0551234504', email: 'nawaf@example.com', program: 'محترفو القرينتا (18–23)', branch: 'الرياض — حي النرجس', message: 'انضمام للتدريبات المسائية.', status: 'confirmed' },
+        { id: 1, name: 'راشد المالكي', phone: '0551234501', email: 'rashed@example.com', program: 'ناشئو القرينتا (6–12)', branch: 'جدة — حي أبرق الرغامة', message: 'أرغب في تسجيل ابني (10 سنوات).', status: 'pending' },
+        { id: 2, name: 'سلمان الحربي', phone: '0551234502', email: 'salman@example.com', program: 'نخبة القرينتا (13–17)', branch: 'جدة — حي أبرق الرغامة', message: 'لاعب وسط يبحث عن برنامج نخبة.', status: 'pending' },
+        { id: 3, name: 'بدر العنزي', phone: '0551234503', email: 'bader@example.com', program: 'براعم القرينتا (3–5)', branch: 'جدة — حي أبرق الرغامة', message: 'حصة تجريبية يوم السبت.', status: 'confirmed' },
+        { id: 4, name: 'نواف الزهراني', phone: '0551234504', email: 'nawaf@example.com', program: 'محترفو القرينتا (18–23)', branch: 'جدة — حي أبرق الرغامة', message: 'انضمام للتدريبات المسائية.', status: 'confirmed' },
       ],
       players: [
         {
           id: 1, name: 'طارق الدوسري', email: 'player@algrenta-academy.sa', phone: '0554443322', init: 'ط',
-          program: 'نخبة القرينتا (13–17 سنة)', branch: 'الرياض — حي النرجس', status: 'active',
+          program: 'نخبة القرينتا (13–17 سنة)', branch: 'جدة — حي أبرق الرغامة', status: 'active',
           renewal: '2027-02-01', attended: 22, total: 24, rating: 8.7, delta: '+0.6 تحسن',
-          nextTime: 'الثلاثاء 6:30 م', nextVenue: 'ملعب النرجس',
+          nextTime: 'الثلاثاء 6:30 م', nextVenue: 'مجمع القرينتا — جدة',
           skills: { control: 90, passing: 85, speed: 88, tactics: 82 },
           coachNote: 'تطور ملحوظ في سرعة التمرير تحت الضغط. نركز في الأسابيع القادمة على التسديد بالقدم اليسرى والتمركز الدفاعي.',
           sessions: [
-            { id: 101, title: 'تدريب النخبة التكتيكي', meta: 'الثلاثاء 22 ديسمبر • 6:30 – 7:45 م • ملعب النرجس', status: 'pending' },
-            { id: 102, title: 'تحديات كرة الصالات', meta: 'الخميس 24 ديسمبر • 4:30 – 5:45 م • الصالة الداخلية', status: 'pending' },
-            { id: 103, title: 'مباراة ودية تقييمية', meta: 'السبت 26 ديسمبر • 5:30 – 7:00 م • ملعب النرجس', status: 'confirmed' },
+            { id: 101, title: 'تدريب النخبة التكتيكي', meta: 'الثلاثاء 22 ديسمبر • 6:30 – 7:45 م • فرع جدة', status: 'pending' },
+            { id: 102, title: 'تحديات كرة الصالات', meta: 'الخميس 24 ديسمبر • 4:30 – 5:45 م • فرع جدة', status: 'pending' },
+            { id: 103, title: 'مباراة ودية تقييمية', meta: 'السبت 26 ديسمبر • 5:30 – 7:00 م • فرع جدة', status: 'confirmed' },
           ],
           invoices: [
             { id: '#INV-2026-08', title: 'اشتراك شهري — نخبة القرينتا', date: '1 ديسمبر 2026', amount: 250, status: 'paid' },
@@ -400,12 +403,12 @@
         },
         {
           id: 2, name: 'فيصل العتيبي', email: 'faisal.p@example.com', phone: '0557778899', init: 'ف',
-          program: 'ناشئو القرينتا (6–12 سنة)', branch: 'الدمام — حي الشاطئ', status: 'active',
+          program: 'ناشئو القرينتا (6–12 سنة)', branch: 'جدة — حي أبرق الرغامة', status: 'active',
           renewal: '2027-01-25', attended: 19, total: 20, rating: 9.1, delta: '+0.4 تحسن',
-          nextTime: 'الخميس 5:00 م', nextVenue: 'صالة الشاطئ',
+          nextTime: 'الخميس 5:00 م', nextVenue: 'مجمع القرينتا — جدة',
           skills: { control: 92, passing: 88, speed: 91, tactics: 86 },
           coachNote: 'أداء قيادي مميز داخل المجموعة وروح عالية في المباريات الودية.',
-          sessions: [{ id: 201, title: 'مهارات المراوغة والتسديد', meta: 'الخميس • 5:00 م • صالة الشاطئ', status: 'confirmed' }],
+          sessions: [{ id: 201, title: 'مهارات المراوغة والتسديد', meta: 'الخميس • 5:00 م • فرع جدة', status: 'confirmed' }],
           invoices: [{ id: '#INV-2026-09', title: 'اشتراك شهري — ناشئو القرينتا', date: '5 ديسمبر 2026', amount: 220, status: 'paid' }]
         }
       ],
@@ -416,6 +419,22 @@
       cart: []
     });
 
+    function todayIso() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function nowTimeStr() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function seedAttendance(players) {
+      const today = todayIso();
+      if (!players || !players.length) return [];
+      const list = [];
+      if (players[0]) list.push({ id: 9001, playerId: players[0].id, date: today, status: 'present', checkIn: '16:25', checkOut: '', note: 'متواجد بالتدريب المسائي' });
+      if (players[1]) list.push({ id: 9002, playerId: players[1].id, date: today, status: 'present', checkIn: '16:00', checkOut: '17:35', note: 'أكمل الحصة كاملة' });
+      return list;
+    }
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
@@ -424,11 +443,31 @@
           if (!parsed.adminAuth || !parsed.adminAuth.passHash) {
             parsed.adminAuth = { ...DEFAULT_ADMIN_AUTH };
           }
+          if (!Array.isArray(parsed.attendanceLogs)) {
+            parsed.attendanceLogs = seedAttendance(parsed.players);
+          }
+          if (!Array.isArray(parsed.sports) || !parsed.sports.length) {
+            parsed.sports = defaultState().sports;
+          }
+          if (!Array.isArray(parsed.facilities) || !parsed.facilities.length) {
+            parsed.facilities = defaultState().facilities;
+          }
+          const defProgs = defaultState().programs;
+          if (Array.isArray(parsed.programs)) {
+            parsed.programs = parsed.programs.map(p => {
+              if (!p.img) {
+                const m = defProgs.find(d => d.id === p.id || d.title === p.title);
+                p.img = m ? m.img : 'site/assets/images/algrenta-hero-1.jpg';
+              }
+              return p;
+            });
+          }
           return parsed;
         }
       } catch (e) {}
       const d = defaultState();
       d.adminAuth = { ...DEFAULT_ADMIN_AUTH };
+      d.attendanceLogs = seedAttendance(d.players);
       return d;
     }
     let state = loadState();
@@ -444,6 +483,9 @@
     let trialFilter = 'all';
     let storyFilter = 'الكل';
     let calCity = 'الكل';
+    let attDate = todayIso();
+    let attFilter = 'all';
+    let attSearch = '';
 
     function toast(msg, type = 'ok') {
       const t = document.getElementById('toast');
@@ -469,13 +511,39 @@
           tw.innerHTML = `<div class="news-ticker" style="background:${bg};color:${col};--ticker-speed:${spd}s;"><div class="ticker-track">${items.join('')}</div></div>`;
         }
       }
-      document.getElementById('footer-bio').textContent = state.settings.footerBio;
-      document.getElementById('footer-phone').textContent = state.settings.phone;
-      document.getElementById('footer-email').textContent = state.settings.email;
-      document.getElementById('footer-address').textContent = state.settings.address;
-      document.getElementById('footer-copy').textContent = state.settings.copyright;
-      document.getElementById('portal-brand').textContent = state.settings.shortName;
-      document.getElementById('admin-brand').textContent = state.settings.shortName;
+      const _fb = document.getElementById('footer-bio'); if (_fb) _fb.textContent = state.settings.footerBio;
+      const _fp = document.getElementById('footer-phone'); if (_fp) _fp.textContent = state.settings.phone;
+      const _fe = document.getElementById('footer-email'); if (_fe) _fe.textContent = state.settings.email;
+      const _fa = document.getElementById('footer-address'); if (_fa) _fa.textContent = state.settings.address;
+      const _fc = document.getElementById('footer-copy'); if (_fc) _fc.textContent = state.settings.copyright;
+      const _fs = document.getElementById('footer-social');
+      if (_fs) {
+        const waDigits = String(state.settings.whatsapp || '').replace(/[^\d]/g, '');
+        const soc = [
+          ['Instagram','instagram',state.settings.instagram],
+          ['X / Twitter','twitter',state.settings.twitter],
+          ['TikTok','music-2',state.settings.tiktok],
+          ['Snapchat','ghost',state.settings.snapchat],
+          ['YouTube','youtube',state.settings.youtube],
+          ['WhatsApp','message-circle',waDigits ? ('https://wa.me/' + waDigits) : ''],
+        ].filter(([,,u]) => u && u !== '#' && /^https?:\/\//i.test(String(u).trim()));
+        _fs.innerHTML = soc.map(([lb,ic,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${lb}" title="${lb}" class="w-9 h-9 rounded-full bg-stadium-surface hover:bg-primary text-white flex items-center justify-center transition-colors border border-white/15"><i data-lucide="${ic}" class="w-4 h-4"></i></a>`).join('');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+      const _pb = document.getElementById('portal-brand'); if (_pb) _pb.textContent = state.settings.shortName;
+      const _ab = document.getElementById('admin-brand'); if (_ab) _ab.textContent = state.settings.shortName;
+      const _lSz = Math.max(40, Math.min(180, Number(state.settings.logoSize) || 72));
+      const _lImg = String(state.settings.logoImage || '').trim();
+      const _lHtml = _lImg
+        ? `<img src="${esc(_lImg)}" alt="${esc(state.settings.shortName)}" class="object-contain drop-shadow-md" style="height:${_lSz}px;width:auto;max-width:${Math.round(_lSz*2.4)}px;">`
+        : LOGO_SVG;
+      document.querySelectorAll('[data-logo]').forEach(el => {
+        el.innerHTML = _lHtml;
+        if (el.closest('header') || el.closest('footer')) {
+          el.style.height = _lSz + 'px';
+          el.style.width = _lImg ? 'auto' : (_lSz + 'px');
+        }
+      });
       const cc = state.cart.reduce((s, x) => s + x.qty, 0);
       document.querySelectorAll('.cart-badge').forEach(b => b.textContent = cc);
     }
@@ -501,36 +569,229 @@
       document.getElementById('article-modal').hidden = false;
     };
 
+    let activeFacImages = [];
+    let activeFacIdx = 0;
+    window.openFacilityModal = (id) => {
+      const fac = (state.facilities || defaultState().facilities).find(x => x.id === id);
+      if (!fac) return;
+      activeFacImages = (Array.isArray(fac.images) && fac.images.length) ? fac.images : ['site/assets/images/algrenta-facility.jpg'];
+      activeFacIdx = 0;
+      const multi = activeFacImages.length > 1;
+      document.getElementById('article-modal-body').innerHTML = `
+        <div class="relative h-72 sm:h-96 bg-stadium-dark overflow-hidden rounded-t-2xl">
+          <img id="fm-main-img" src="${esc(activeFacImages[0])}" alt="${esc(fac.title)}" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25"></div>
+          <button type="button" onclick="closeModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/90 hover:bg-primary hover:text-white text-stadium-dark flex items-center justify-center shadow transition-colors"><span class="material-symbols-outlined text-title-md">close</span></button>
+          <span id="fm-counter" class="absolute top-4 right-4 rounded-full bg-black/60 backdrop-blur-sm text-white px-3 py-1 font-mono text-label-sm">1 / ${activeFacImages.length}</span>
+          ${multi ? `<button type="button" onclick="fmStep(-1)" aria-label="الصورة السابقة" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-primary text-white flex items-center justify-center transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+          <button type="button" onclick="fmStep(1)" aria-label="الصورة التالية" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-primary text-white flex items-center justify-center transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>` : ''}
+          <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+            <h2 class="font-headline text-headline-sm sm:text-headline-md">${esc(fac.title)}</h2>
+          </div>
+        </div>
+        <div class="p-6 space-y-5">
+          ${fac.desc ? `<p class="text-body-md text-light-on-surface-variant leading-relaxed">${esc(fac.desc)}</p>` : ''}
+          ${multi ? `<div class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">${activeFacImages.map((src, idx) => `<button type="button" data-fm-thumb="${idx}" onclick="fmSet(${idx})" class="fm-thumb h-16 rounded-lg overflow-hidden border-2 ${idx===0?'border-primary opacity-100':'border-transparent opacity-65 hover:opacity-100'} bg-stadium-dark transition-all"><img src="${esc(src)}" class="w-full h-full object-cover"></button>`).join('')}</div>` : ''}
+          <div class="pt-3 border-t border-light-outline-variant flex flex-wrap justify-between items-center gap-3">
+            <button type="button" onclick="closeModal()" class="rounded-full bg-light-surface-container px-5 py-2.5 font-headline text-label-md hover:bg-light-surface-container-high">إغلاق</button>
+            <button type="button" onclick="closeModal();nav('contact')" class="btn-sheen inline-flex items-center gap-2 rounded-full bg-primary text-white px-6 py-2.5 font-headline text-label-md hover:bg-primary-container"><span class="material-symbols-outlined text-title-sm">event_available</span><span>احجز في هذا المرفق</span></button>
+          </div>
+        </div>`;
+      document.getElementById('article-modal').hidden = false;
+    };
+    window.fmSet = (i) => {
+      if (!activeFacImages.length) return;
+      activeFacIdx = (i + activeFacImages.length) % activeFacImages.length;
+      const im = document.getElementById('fm-main-img');
+      const cn = document.getElementById('fm-counter');
+      if (im) im.src = activeFacImages[activeFacIdx];
+      if (cn) cn.textContent = (activeFacIdx + 1) + ' / ' + activeFacImages.length;
+      document.querySelectorAll('.fm-thumb').forEach((el, idx) => {
+        el.classList.toggle('border-primary', idx === activeFacIdx);
+        el.classList.toggle('opacity-100', idx === activeFacIdx);
+        el.classList.toggle('border-transparent', idx !== activeFacIdx);
+        el.classList.toggle('opacity-65', idx !== activeFacIdx);
+      });
+    };
+    window.fmStep = (d) => window.fmSet(activeFacIdx + d);
+
+    window.openSportModal = (id) => {
+      const sp = (state.sports || defaultState().sports).find(x => x.id === id);
+      if (!sp) return;
+      const feats = Array.isArray(sp.features) ? sp.features : String(sp.features || '').split('\n').filter(Boolean);
+      const branchText = state.settings.branchesSummary || 'جدة — حي أبرق الرغامة';
+      document.getElementById('article-modal-body').innerHTML = `
+        <div class="relative h-64 sm:h-72 bg-stadium-dark overflow-hidden rounded-t-2xl">
+          <img src="${esc(sp.img || 'site/assets/images/algrenta-hero-1.jpg')}" alt="${esc(sp.title)}" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-stadium-dark/90 via-stadium-dark/30 to-transparent"></div>
+          <button type="button" onclick="closeModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-stadium-dark flex items-center justify-center shadow-md"><span class="material-symbols-outlined text-title-md">close</span></button>
+          <div class="absolute bottom-5 right-6 left-6 flex flex-wrap items-end justify-between gap-3 text-white">
+            <div>
+              ${sp.badge ? `<span class="inline-block rounded-full bg-primary px-3 py-1 font-headline text-label-sm mb-2">${esc(sp.badge)}</span>` : ''}
+              <h2 class="font-headline text-headline-md flex items-center gap-2"><span class="material-symbols-outlined text-headline-sm">${esc(sp.icon || 'sports_soccer')}</span><span>${esc(sp.title)}</span></h2>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 sm:p-7 space-y-5">
+          <p class="text-body-lg text-light-on-surface-variant leading-relaxed">${esc(sp.fullDesc || sp.shortDesc)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3.5 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">groups</span></span>
+              <div><div class="text-label-sm text-light-on-surface-variant">الفئة العمرية</div><div class="font-headline text-body-md">${esc(sp.ageRange || 'جميع الأعمار')}</div></div>
+            </div>
+            <div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3.5 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">schedule</span></span>
+              <div><div class="text-label-sm text-light-on-surface-variant">أوقات العمل</div><div class="font-headline text-body-md">${esc(sp.schedule || 'يومياً')}</div></div>
+            </div>
+            <div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3.5 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">payments</span></span>
+              <div><div class="text-label-sm text-light-on-surface-variant">الرسوم / الباقات</div><div class="font-headline text-body-md text-primary">${esc(sp.priceLabel || 'حسب الباقة')}</div></div>
+            </div>
+            <div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-3.5 flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-md">location_on</span></span>
+              <div><div class="text-label-sm text-light-on-surface-variant">الموقع</div><div class="font-headline text-body-md">${esc(branchText)}</div></div>
+            </div>
+          </div>
+          ${feats.length ? `<div class="space-y-2.5"><h3 class="font-headline text-title-md">المميزات والتجهيزات</h3><ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">${feats.map(f => `<li class="flex items-start gap-2 rounded-lg bg-light-surface-container-low px-3.5 py-2.5 text-body-sm"><span class="material-symbols-outlined text-primary text-title-sm shrink-0">check_circle</span><span>${esc(f)}</span></li>`).join('')}</ul></div>` : ''}
+          <div class="pt-4 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="closeModal()" class="rounded-full bg-light-surface-container px-5 py-2.5 font-headline text-label-md hover:bg-light-surface-container-high">إغلاق</button>
+            <button type="button" onclick="closeModal();nav('contact')" class="btn-sheen inline-flex items-center gap-2 rounded-full bg-primary text-white px-7 py-2.5 font-headline text-label-md hover:bg-primary-container"><span class="material-symbols-outlined text-title-sm">event_available</span><span>احجز الآن في ${esc(sp.title)}</span></button>
+          </div>
+        </div>`;
+      document.getElementById('article-modal').hidden = false;
+    };
+
     window.setSlide = (i) => {
       if (!state.slides.length) return;
       activeSlide = (i + state.slides.length) % state.slides.length;
       const s = state.slides[activeSlide];
       const img = document.getElementById('hero-img');
       if (!img) return;
-      img.src = s.img;
+      img.classList.add('hero-swapping');
+      setTimeout(() => {
+        img.src = s.img;
+        img.onload = () => img.classList.remove('hero-swapping');
+        setTimeout(() => img.classList.remove('hero-swapping'), 220);
+      }, 170);
       document.getElementById('hero-badge').textContent = s.badge;
       document.getElementById('hero-title').textContent = s.title;
       document.getElementById('hero-sub').textContent = s.sub;
       document.querySelectorAll('.h-dot').forEach((d, idx) => d.className = idx === activeSlide ? 'h-dot w-7 h-2 rounded-full bg-primary-container transition-all' : 'h-dot w-2 h-2 rounded-full bg-on-stadium/40 transition-all');
     };
 
-    window.addCart = (id) => {
+    function getProductOptions(p) {
+      const name = String(p.name || '');
+      if (name.includes('حذاء')) {
+        return { sizeLabel: 'المقاس (أوروبي)', sizes: ['36','37','38','39','40','41','42','43','44','45'], defaultSize: '41', colorLabel: 'اللون', colors: ['أحمر / أبيض','عنابي / أسود','أسود بالكامل'], defaultColor: 'أحمر / أبيض' };
+      }
+      if (name.includes('كرة')) {
+        return { sizeLabel: 'مقاس الكرة', sizes: ['مقاس 3 (أطفال)','مقاس 4 (صالات/ناشئين)','مقاس 5 (رسمي)'], defaultSize: 'مقاس 4 (صالات/ناشئين)', colorLabel: 'التصميم', colors: ['أبيض / أسود كلاسيكي','عنابي القرينتا'], defaultColor: 'أبيض / أسود كلاسيكي' };
+      }
+      if (name.includes('مضرب')) {
+        return { sizeLabel: 'الوزن', sizes: ['355 جم (خفيف)','365 جم (متوازن)','375 جم (قوة)'], defaultSize: '365 جم (متوازن)', colorLabel: 'القبضة', colors: ['قياسي','مع غريب إضافي'], defaultColor: 'قياسي' };
+      }
+      if (name.includes('أقماع')) {
+        return { sizeLabel: 'عدد القطع', sizes: ['20 قطعة','40 قطعة','60 قطعة'], defaultSize: '20 قطعة', colorLabel: 'الألوان', colors: ['متعدد الألوان','أحمر / أبيض','عنابي / أسود'], defaultColor: 'متعدد الألوان' };
+      }
+      if (p.cat === 'apparel' || name.includes('قميص') || name.includes('باقة')) {
+        return { sizeLabel: 'المقاس', sizes: ['XS','S','M','L','XL','XXL'], defaultSize: 'M', colorLabel: 'اللون', colors: ['عنابي رسمي','أسود','أبيض'], defaultColor: 'عنابي رسمي' };
+      }
+      return { sizeLabel: 'الخيار', sizes: ['قياسي'], defaultSize: 'قياسي', colorLabel: 'اللون', colors: ['عنابي رسمي','أسود'], defaultColor: 'عنابي رسمي' };
+    }
+    window.openProductModal = (id) => {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      const ex = state.cart.find(x => x.id === id);
-      if (ex) ex.qty++; else state.cart.push({ id: p.id, name: p.name, price: p.price, img: p.img, qty: 1 });
-      save();
-      toast(`تمت إضافة "${p.name}" إلى السلة`);
+      const opts = getProductOptions(p);
+      const stock = Math.max(0, Number(p.stock) || 0);
+      const maxQ = Math.max(1, Math.min(99, stock));
+      document.getElementById('article-modal-body').innerHTML = `
+        <div class="relative bg-light-surface-container-low rounded-t-2xl p-6 sm:p-8 flex items-center justify-center border-b border-light-outline-variant">
+          <button type="button" onclick="closeModal()" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white hover:bg-stadium-dark hover:text-white text-stadium-dark flex items-center justify-center shadow-sm transition-colors"><span class="material-symbols-outlined text-title-md">close</span></button>
+          ${p.discount > 0 ? `<span class="absolute top-4 right-4 rounded-full bg-primary text-white px-3 py-1 font-headline text-label-sm">خصم ${p.discount}%</span>` : ''}
+          <img src="${esc(p.img || 'site/assets/images/product-ball.png')}" alt="${esc(p.name)}" class="max-h-64 w-auto object-contain">
+        </div>
+        <form onsubmit="addCartVariant(event, ${p.id})" class="p-6 sm:p-7 space-y-5">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-light-surface-container px-3 py-1 font-headline text-label-sm text-primary">${p.cat === 'apparel' ? 'الملابس والأطقم' : 'معدات التدريب'}</span>
+              ${stock > 0 ? `<span class="inline-flex items-center gap-1 rounded-full bg-success/15 text-success px-3 py-1 font-headline text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>متوفر (${stock})</span>` : `<span class="rounded-full bg-error/15 text-error px-3 py-1 font-headline text-label-sm">نفدت الكمية</span>`}
+            </div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">${esc(p.name)}</h2>
+            <div class="font-headline text-headline-md text-primary">${fmtPrice(p.price)}</div>
+            <p class="text-body-md text-light-on-surface-variant leading-relaxed">${esc(p.desc || '')}</p>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-light-outline-variant">
+            <div class="flex justify-between items-center text-label-md"><span class="font-headline">${esc(opts.sizeLabel)}:</span><span id="pm-size-lbl" class="font-headline text-primary">${esc(opts.defaultSize)}</span></div>
+            <div class="flex flex-wrap gap-2">${opts.sizes.map(sz => `<label class="cursor-pointer"><input type="radio" name="size" value="${esc(sz)}" ${sz===opts.defaultSize?'checked':''} onchange="document.getElementById('pm-size-lbl').textContent=this.value" class="sr-only peer"><span class="block rounded-full border border-light-outline bg-white px-4 py-1.5 font-headline text-label-sm text-light-on-surface transition-all peer-checked:bg-primary peer-checked:border-primary peer-checked:text-white hover:border-primary">${esc(sz)}</span></label>`).join('')}</div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-label-md"><span class="font-headline">${esc(opts.colorLabel)}:</span><span id="pm-color-lbl" class="font-headline text-primary">${esc(opts.defaultColor)}</span></div>
+            <div class="flex flex-wrap gap-2">${opts.colors.map(cl => `<label class="cursor-pointer"><input type="radio" name="color" value="${esc(cl)}" ${cl===opts.defaultColor?'checked':''} onchange="document.getElementById('pm-color-lbl').textContent=this.value" class="sr-only peer"><span class="block rounded-full border border-light-outline bg-white px-4 py-1.5 font-headline text-label-sm text-light-on-surface transition-all peer-checked:bg-stadium-dark peer-checked:border-stadium-dark peer-checked:text-white hover:border-stadium-dark">${esc(cl)}</span></label>`).join('')}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-light-outline-variant">
+            <div class="inline-flex items-center rounded-full border border-light-outline bg-white overflow-hidden">
+              <button type="button" onclick="pmStepQty(-1, ${p.price}, ${maxQ})" class="w-10 h-10 font-headline text-title-md hover:bg-light-surface-container">−</button>
+              <input id="pm-qty" name="qty" type="number" min="1" max="${maxQ}" value="1" onchange="pmStepQty(0, ${p.price}, ${maxQ})" class="w-12 text-center font-mono border-0 focus:ring-0">
+              <button type="button" onclick="pmStepQty(1, ${p.price}, ${maxQ})" class="w-10 h-10 font-headline text-title-md hover:bg-light-surface-container">+</button>
+            </div>
+            <button type="submit" ${stock <= 0 ? 'disabled' : ''} id="pm-submit-btn" class="btn-sheen flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 rounded-full bg-primary text-white py-3 px-6 font-headline text-label-md hover:bg-primary-container disabled:opacity-50">
+              <span class="material-symbols-outlined text-title-md">shopping_cart</span>
+              <span id="pm-total-lbl">${stock <= 0 ? 'غير متوفر' : 'أضف إلى السلة — ' + fmtPrice(p.price)}</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-light-on-surface-variant">
+            <div class="rounded-lg bg-light-surface-container-low py-2 px-2">✓ أصلي ومعتمد</div>
+            <div class="rounded-lg bg-light-surface-container-low py-2 px-2">↺ استبدال 7 أيام</div>
+            <div class="rounded-lg bg-light-surface-container-low py-2 px-2">⚡ استلام من جدة</div>
+          </div>
+        </form>`;
+      document.getElementById('article-modal').hidden = false;
     };
-    window.cartQty = (id, delta) => {
-      const ex = state.cart.find(x => x.id === id);
+    window.pmStepQty = (delta, unitPrice, maxQ) => {
+      const inp = document.getElementById('pm-qty');
+      if (!inp) return;
+      const q = Math.max(1, Math.min(maxQ, (parseInt(inp.value || '1', 10) || 1) + delta));
+      inp.value = q;
+      const lbl = document.getElementById('pm-total-lbl');
+      if (lbl) lbl.textContent = 'أضف إلى السلة — ' + fmtPrice(unitPrice * q);
+    };
+    window.addCartVariant = (e, id) => {
+      e.preventDefault();
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const fd = new FormData(e.target);
+      const size = String(fd.get('size') || '').trim();
+      const color = String(fd.get('color') || '').trim();
+      const qty = Math.max(1, Math.min(Math.max(1, Number(p.stock) || 99), parseInt(fd.get('qty') || '1', 10) || 1));
+      const key = `${id}|${size}|${color}`;
+      const ex = state.cart.find(x => (x.key || `${x.id}|${x.size||''}|${x.color||''}`) === key);
+      if (ex) {
+        ex.key = key;
+        ex.qty = Math.min(Math.max(1, Number(p.stock) || 99), ex.qty + qty);
+      } else {
+        state.cart.push({ key, id: p.id, name: p.name, price: p.price, img: p.img, qty, size, color });
+      }
+      save();
+      closeModal();
+      toast(`تمت إضافة "${p.name}" (${[size, color].filter(Boolean).join(' • ')}) إلى السلة`);
+    };
+    window.addCart = (id) => {
+      window.openProductModal(id);
+    };
+    window.cartQty = (keyOrId, delta) => {
+      const target = String(keyOrId);
+      const ex = state.cart.find(x => String(x.key || x.id) === target);
       if (!ex) return;
       ex.qty += delta;
-      if (ex.qty <= 0) state.cart = state.cart.filter(x => x.id !== id);
+      if (ex.qty <= 0) state.cart = state.cart.filter(x => String(x.key || x.id) !== target);
       save();
       renderPublic('cart');
     };
-    window.cartRemove = (id) => { state.cart = state.cart.filter(x => x.id !== id); save(); renderPublic('cart'); toast('تم حذف المنتج من السلة'); };
+    window.cartRemove = (keyOrId) => {
+      const target = String(keyOrId);
+      state.cart = state.cart.filter(x => String(x.key || x.id) !== target);
+      save(); renderPublic('cart'); toast('تم حذف المنتج من السلة');
+    };
     window.cartClear = () => { state.cart = []; save(); renderPublic('cart'); toast('تم تفريغ السلة'); };
     window.checkoutSubmit = (e) => {
       e.preventDefault();
@@ -538,14 +799,18 @@
       const fd = new FormData(e.target);
       const total = state.cart.reduce((s, x) => s + x.price * x.qty, 0);
       const ordId = 'ORD-' + Math.floor(4100 + Math.random() * 8900);
+      const itemLabel = x => {
+        const opts = [x.size ? 'المقاس: ' + x.size : '', x.color ? 'اللون: ' + x.color : ''].filter(Boolean).join(' • ');
+        return opts ? `${x.name} (${opts})` : x.name;
+      };
       const ord = {
         id: ordId, customer: fd.get('name'), phone: fd.get('phone'), city: fd.get('city'),
         payment: fd.get('payment'), total, status: 'pending',
-        items: state.cart.map(x => ({ name: x.name, qty: x.qty, price: x.price })),
+        items: state.cart.map(x => ({ name: itemLabel(x), qty: x.qty, price: x.price })),
         date: '21 ديسمبر 2026'
       };
       state.orders.unshift(ord);
-      state.players[0].invoices.unshift({ id: '#' + ordId, title: state.cart.map(x => x.name).join(' + '), date: '21 ديسمبر 2026', amount: total, status: 'pending' });
+      state.players[0].invoices.unshift({ id: '#' + ordId, title: state.cart.map(itemLabel).join(' + '), date: '21 ديسمبر 2026', amount: total, status: 'pending' });
       state.cart = [];
       save();
       toast(`تم تأكيد الطلب #${ordId} وظهوره في الإدارة وبوابة العميل!`);
@@ -607,8 +872,56 @@
       </form>
     </div>`;
 
-    const progCard = p => `<article class="rounded-lg bg-stadium-surface border ${p.featured?'border-primary-container shadow-lg':'border-primary-container/60'} text-white overflow-hidden flex flex-col justify-between"><div><header class="bg-primary-container px-5 py-4 text-center font-headline text-title-lg">${esc(p.title)}</header><div class="p-6 space-y-3"><div class="flex items-center justify-between"><span class="font-headline text-title-md">${esc(p.age)}</span><span class="text-label-sm text-on-stadium-muted">${Math.min(100, Math.round(p.enrolled/Math.max(1,p.capacity)*100))}% إشغال</span></div><ul class="space-y-2 text-body-sm text-on-stadium-muted">${p.features.map(f=>`<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0"></span><span>${esc(f)}</span></li>`).join('')}</ul></div></div><footer class="p-6 pt-2 space-y-3"><div class="font-headline text-headline-md">${fmtPrice(p.price)} <span class="text-body-sm font-normal text-on-stadium-muted">/ ${esc(p.period)}</span></div><button type="button" onclick="nav('contact')" class="w-full rounded-full bg-primary py-2.5 font-headline text-label-lg hover:bg-primary-container">سجل الآن</button></footer></article>`;
-    const prodCard = p => `<article class="rounded-lg bg-white border border-light-outline-variant shadow-sm p-4 flex flex-col justify-between gap-4"><div class="space-y-3"><div class="aspect-square rounded-md bg-light-surface-container-low p-3 flex items-center justify-center"><img src="${esc(p.img)}" alt="${esc(p.name)}" class="w-full h-full object-contain"></div><h3 class="font-headline text-title-md">${esc(p.name)}</h3><p class="text-body-sm text-light-on-surface-variant">${esc(p.desc || '')}</p><div class="flex items-center gap-2 flex-wrap"><span class="font-headline text-primary">${fmtPrice(p.price)}</span>${p.discount>0?`<span class="bg-light-surface-container px-2 py-0.5 rounded-sm text-label-sm">خصم ${p.discount}%</span>`:''}<span class="text-label-sm text-light-on-surface-variant">المخزون: ${p.stock}</span></div></div><button type="button" onclick="addCart(${p.id})" class="w-full rounded-full bg-primary text-white py-2.5 font-headline text-label-lg hover:bg-primary-container flex items-center justify-center gap-2"><span class="material-symbols-outlined text-title-md">shopping_cart</span><span>أضف إلى السلة</span></button></article>`;
+    const progImgFallback = p => {
+      const t = String(p.title || '');
+      if (/بادل/.test(t)) return 'site/assets/images/algrenta-padel.jpg';
+      if (/سلة/.test(t)) return 'site/assets/images/algrenta-basketball.jpg';
+      if (/سباحة|مسابح/.test(t)) return 'site/assets/images/algrenta-pool.jpg';
+      if (/براعم/.test(t)) return 'site/assets/images/algrenta-prog-cubs.jpg';
+      if (/ناشئ/.test(t)) return 'site/assets/images/algrenta-prog-youth.jpg';
+      if (/نخبة/.test(t)) return 'site/assets/images/algrenta-prog-elite.jpg';
+      if (/محترف/.test(t)) return 'site/assets/images/algrenta-prog-pro.jpg';
+      return 'site/assets/images/algrenta-hero-1.jpg';
+    };
+    const progCard = (p, idx = 0) => {
+      const pct = Math.min(100, Math.round((Number(p.enrolled)||0) / Math.max(1, Number(p.capacity)||1) * 100));
+      const isPopular = idx === 1 || /ناشئو/.test(String(p.title || ''));
+      const pImg = p.img || progImgFallback(p);
+      const dotClr = pct >= 90 ? 'bg-amber-400' : 'bg-emerald-400';
+      return `<article class="group relative h-full rounded-2xl bg-stadium-surface ${isPopular ? 'ring-2 ring-primary-container shadow-[0_14px_40px_-8px_rgba(122,19,48,0.6)] md:-translate-y-1.5' : 'border border-white/12 hover:border-primary-container/70 shadow-lg'} text-white overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+        <div>
+          <div class="relative h-52 overflow-hidden bg-stadium-dark">
+            <img src="${esc(pImg)}" alt="${esc(p.title)}" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-stadium-surface via-stadium-surface/35 to-black/20"></div>
+            ${isPopular
+              ? `<span class="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-primary to-primary-container text-white px-3 py-1 font-headline text-label-sm shadow-lg"><span class="material-symbols-outlined text-[14px]">star</span><span>الأكثر طلباً</span></span>`
+              : `<span class="absolute top-3 right-3 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 text-white px-3 py-1 font-headline text-label-sm">${esc(p.age)}</span>`}
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/15 text-white/95 px-2.5 py-1 font-mono text-[11px]"><span class="w-1.5 h-1.5 rounded-full ${dotClr}"></span><span>${pct}% إشغال</span></span>
+            <div class="absolute inset-x-0 bottom-0 px-5 pb-3 pt-6 flex items-end justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-headline text-title-lg text-white leading-tight drop-shadow">${esc(p.title)}</h3>
+                <span class="inline-flex items-center gap-1 text-label-sm text-white/80 mt-0.5"><span class="material-symbols-outlined text-[14px] text-primary-container">groups</span><span>${esc(p.age)}</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pt-3 pb-4 space-y-4">
+            <div>
+              <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-primary-container to-primary transition-all duration-700" style="width:${pct}%"></div></div>
+              <div class="mt-1.5 flex justify-between text-[11px] text-on-stadium-muted"><span>المقاعد المحجوزة</span><span class="font-mono text-white/80">${Number(p.enrolled)||0} / ${Number(p.capacity)||100}</span></div>
+            </div>
+            <ul class="space-y-2.5 text-body-sm text-on-stadium-muted">${(p.features||[]).map(f=>`<li class="flex items-start gap-2"><span class="material-symbols-outlined text-[17px] text-primary-container shrink-0 mt-0.5">check_circle</span><span class="leading-snug">${esc(f)}</span></li>`).join('')}</ul>
+          </div>
+        </div>
+        <footer class="px-5 pb-5 pt-4 border-t border-white/10 space-y-3.5 bg-white/[0.02]">
+          <div class="flex items-end justify-between gap-2">
+            <div><span class="font-headline text-headline-md text-white tabular-nums">${fmtPrice(p.price)}</span><span class="text-label-sm text-on-stadium-muted mr-1">/ ${esc(p.period)}</span></div>
+            <span class="rounded-full bg-primary/20 border border-primary-container/40 text-white/90 px-2.5 py-0.5 text-[11px] font-headline">تقييم مجاني</span>
+          </div>
+          <button type="button" onclick="nav('contact')" class="btn-sheen w-full inline-flex items-center justify-center gap-2 rounded-full ${isPopular ? 'bg-gradient-to-l from-primary to-primary-container' : 'bg-primary hover:bg-primary-container'} text-white py-3 font-headline text-label-md transition-all shadow-md"><span>سجل الآن</span><span class="material-symbols-outlined text-[18px]">arrow_back</span></button>
+        </footer>
+      </article>`;
+    };
+    const prodCard = p => `<article class="group rounded-xl bg-white border border-light-outline-variant shadow-sm p-4 flex flex-col justify-between gap-4 hover:shadow-md hover:border-primary/40 transition-all"><div class="space-y-3"><button type="button" onclick="openProductModal(${p.id})" class="block w-full relative aspect-square rounded-lg bg-light-surface-container-low p-3 flex items-center justify-center overflow-hidden cursor-pointer" aria-label="عرض تفاصيل ومقاسات ${esc(p.name)}"><img src="${esc(p.img)}" alt="${esc(p.name)}" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"><span class="absolute bottom-2 left-2 rounded-full bg-stadium-dark/80 text-white px-2.5 py-1 font-headline text-[11px] opacity-90 group-hover:bg-primary transition-colors">المقاسات والتفاصيل</span></button><button type="button" onclick="openProductModal(${p.id})" class="block text-right font-headline text-title-md hover:text-primary transition-colors cursor-pointer">${esc(p.name)}</button><p class="text-body-sm text-light-on-surface-variant line-clamp-2">${esc(p.desc || '')}</p><div class="flex items-center gap-2 flex-wrap"><span class="font-headline text-primary">${fmtPrice(p.price)}</span>${p.discount>0?`<span class="bg-light-surface-container px-2 py-0.5 rounded-sm text-label-sm">خصم ${p.discount}%</span>`:''}<span class="text-label-sm text-light-on-surface-variant">المخزون: ${p.stock}</span></div></div><button type="button" onclick="openProductModal(${p.id})" class="w-full rounded-full bg-primary text-white py-2.5 font-headline text-label-md hover:bg-primary-container flex items-center justify-center gap-2"><span class="material-symbols-outlined text-title-md">tune</span><span>اختر المقاس وأضف للسلة</span></button></article>`;
     const storyCard = s => `<article class="card-athletic relative rounded-2xl bg-white text-light-on-surface p-6 pt-10 flex flex-col justify-between gap-4 shadow-md"><div class="absolute -top-5 right-5 icon-squircle icon-squircle-burgundy" style="width:44px;height:44px;border-radius:14px;"><i data-lucide="quote" class="w-5 h-5"></i></div><div class="space-y-2.5"><div class="flex items-center justify-between text-label-sm"><span class="text-amber-500">★★★★★</span><span class="rounded-full bg-light-surface-container px-2.5 py-0.5 text-primary font-headline">${esc(s.sport||'كرة القدم')}</span></div><p class="text-body-sm text-light-on-surface-variant leading-relaxed">"${esc(s.quote)}"</p></div><div class="space-y-3"><div class="border-t border-light-outline-variant pt-3"><span class="block font-headline text-label-sm">الإنجاز:</span><span class="text-body-sm text-primary font-headline">${esc(s.achievement)}</span></div><div class="flex items-center gap-2.5"><span class="w-10 h-10 rounded-full ${s.bg || 'bg-primary'} text-white font-headline flex items-center justify-center shrink-0">${esc(s.init || s.name[0])}</span><div><div class="font-headline text-label-md">${esc(s.name)}</div><div class="text-label-sm text-light-on-surface-variant">${s.age} سنة • ${esc(s.city)}</div></div></div></div></article>`;
 
     function renderPublic(page, extra = null) {
@@ -652,16 +965,11 @@
           ${brush('رياضاتنا ومرافقنا')}
           <p class="text-body-lg text-light-on-surface-variant text-center max-w-2xl">مجمع رياضي متكامل يضم أكاديميات كرة القدم، ملاعب البادل البانورامية، صالات كرة السلة المكيفة، والمسابح الداخلية الدافئة.</p>
           <div class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-            ${[
-              ['كرة القدم','ملاعب عشب صناعي معتمد وبرامج من البراعم حتى المحترفين.', state.images?.sportFootball||'site/assets/images/algrenta-hero-1.jpg', 'sports_soccer', 'ملاعب FIFA'],
-              ['ملاعب البادل','ملاعب زجاجية بانورامية بإضاءة ليلية وتدريب وحجز مباشر.', state.images?.sportPadel||'site/assets/images/algrenta-padel.jpg', 'sports_tennis', 'بانورامية'],
-              ['كرة السلة','صالة داخلية مكيفة بأرضية خشبية معتمدة ومدربين متخصصين.', state.images?.sportBasketball||'site/assets/images/algrenta-basketball.jpg', 'sports_basketball', 'صالة مكيفة'],
-              ['المسابح والسباحة','مسابح داخلية دافئة ومنظمة لتعليم السباحة وتطوير اللياقة.', state.images?.sportPool||'site/assets/images/algrenta-pool.jpg', 'pool', 'أولمبية دافئة'],
-            ].map(([t,d,im,ic,bd])=>`<article class="card-athletic rounded-xl bg-white border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between"><div><div class="relative h-48 overflow-hidden bg-stadium-dark"><img src="${esc(im)}" alt="${t}" class="w-full h-full object-cover"><span class="absolute top-3 right-3 rounded-full bg-primary text-white px-3 py-1 font-headline text-label-sm">${bd}</span></div><div class="p-5 space-y-2"><div class="flex items-center gap-2 text-primary"><span class="material-symbols-outlined text-title-lg">${ic}</span><h3 class="font-headline text-title-lg text-light-on-surface">${t}</h3></div><p class="text-body-sm text-light-on-surface-variant">${d}</p></div></div><div class="px-5 pb-5"><button type="button" onclick="nav('contact')" class="btn-sheen w-full rounded-full bg-primary text-white py-2.5 font-headline text-label-sm hover:bg-primary-container">احجز الآن</button></div></article>`).join('')}
+            ${(state.sports || defaultState().sports).map(sp=>`<article class="card-athletic rounded-xl bg-white border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between group"><div><button type="button" onclick="openSportModal(${sp.id})" class="block w-full relative h-48 overflow-hidden bg-stadium-dark cursor-pointer text-right" aria-label="عرض تفاصيل ${esc(sp.title)}"><img src="${esc(sp.img||'site/assets/images/algrenta-hero-1.jpg')}" alt="${esc(sp.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">${sp.badge?`<span class="absolute top-3 right-3 rounded-full bg-primary text-white px-3 py-1 font-headline text-label-sm">${esc(sp.badge)}</span>`:''}<span class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-stadium-dark/80 backdrop-blur-sm text-white px-2.5 py-1 font-headline text-[11px] opacity-90 group-hover:bg-primary transition-colors"><span class="material-symbols-outlined text-[14px]">visibility</span><span>اضغط للتفاصيل</span></span></button><div class="p-5 space-y-2"><button type="button" onclick="openSportModal(${sp.id})" class="flex items-center gap-2 text-primary hover:underline text-right cursor-pointer"><span class="material-symbols-outlined text-title-lg">${esc(sp.icon||'sports_soccer')}</span><h3 class="font-headline text-title-lg text-light-on-surface">${esc(sp.title)}</h3></button><p class="text-body-sm text-light-on-surface-variant">${esc(sp.shortDesc||'')}</p></div></div><div class="px-5 pb-5 flex items-center gap-2"><button type="button" onclick="openSportModal(${sp.id})" class="rounded-full bg-light-surface-container hover:bg-light-surface-container-high text-light-on-surface px-4 py-2.5 font-headline text-label-sm transition-colors">التفاصيل</button><button type="button" onclick="nav('contact')" class="btn-sheen flex-1 rounded-full bg-primary text-white py-2.5 font-headline text-label-sm hover:bg-primary-container">احجز الآن</button></div></article>`).join('')}
           </div>
         </div></section>
 
-        <section class="relative bg-stadium-dark py-16 px-6 overflow-hidden"><img src="${esc(state.images?.servicesBg||'site/assets/images/algrenta-facility.jpg')}" class="parallax-bg absolute inset-0 w-full h-full object-cover opacity-30"><div class="absolute inset-0 bg-stadium-dark/75"></div><div class="relative z-10 max-w-[1200px] mx-auto flex flex-col items-center gap-10">${brush('برامجنا التدريبية')}<div class="w-full grid grid-cols-1 md:grid-cols-3 gap-6">${state.programs.filter(p=>p.featured).slice(0,3).map(progCard).join('')}</div><button type="button" onclick="nav('programs')" class="font-headline text-white hover:text-primary-container">عرض جميع البرامج (كرة القدم • البادل • السلة • السباحة) ←</button></div></section>
+        <section class="relative bg-stadium-dark py-16 px-6 overflow-hidden"><img src="${esc(state.images?.servicesBg||'site/assets/images/algrenta-facility.jpg')}" class="parallax-bg absolute inset-0 w-full h-full object-cover opacity-25"><div class="absolute inset-0 bg-gradient-to-b from-stadium-dark/85 via-stadium-dark/80 to-stadium-dark/90"></div><div class="relative z-10 max-w-[1200px] mx-auto flex flex-col items-center gap-10"><div class="text-center space-y-3">${brush('برامجنا التدريبية')}<p class="text-body-lg text-on-stadium-muted max-w-2xl mx-auto">مسارات تدريبية احترافية بإشراف مدربين مرخصين — اختر الباقة المناسبة لعمر اللاعب وطموحه.</p></div><div class="w-full grid grid-cols-1 md:grid-cols-3 gap-7 items-stretch pt-2">${state.programs.filter(p=>p.featured).slice(0,3).map((p,i)=>progCard(p,i)).join('')}</div><button type="button" onclick="nav('programs')" class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 hover:bg-primary hover:border-primary px-7 py-3 font-headline text-white transition-all"><span>عرض جميع الباقات (كرة القدم • البادل • السلة • السباحة)</span><span class="material-symbols-outlined text-[18px]">arrow_back</span></button></div></section>
 
         <section class="bg-white py-16 px-6"><div class="max-w-[1200px] mx-auto flex flex-col items-center gap-10">${brush('متجر القرينتا')}<div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">${state.products.slice(0,4).map(prodCard).join('')}</div><button type="button" onclick="nav('shop')" class="rounded-full bg-light-surface-container px-7 py-2.5 font-headline hover:bg-light-surface-container-high">تصفح جميع منتجات المتجر ←</button></div></section>
 
@@ -671,14 +979,16 @@
           ${brush('جولة في مرافقنا')}
           <p class="text-body-lg text-light-on-surface-variant text-center max-w-2xl">لقطات حقيقية من ملاعب كرة القدم والبادل وصالة كرة السلة والمسابح وتتويج أبطالنا.</p>
           <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            ${[
-              [state.images?.sportFootball||'site/assets/images/algrenta-hero-1.jpg','ملاعب كرة القدم الخارجية'],
-              [state.images?.sportPadel||'site/assets/images/algrenta-padel.jpg','ملاعب البادل البانورامية'],
-              [state.images?.sportBasketball||'site/assets/images/algrenta-basketball.jpg','صالة كرة السلة المكيفة'],
-              [state.images?.sportPool||'site/assets/images/algrenta-pool.jpg','المسبح الداخلي الدافئ'],
-              ['site/assets/images/algrenta-champions.jpg','تتويج أبطال القرينتا'],
-              [state.images?.aboutFacility||'site/assets/images/algrenta-facility.jpg','المجمع الرياضي المتكامل'],
-            ].map(([im,lb])=>`<figure class="card-athletic group relative h-60 rounded-2xl overflow-hidden shadow-md bg-stadium-dark"><img src="${esc(im)}" alt="${lb}" class="w-full h-full object-cover"><figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stadium-dark/90 via-stadium-dark/40 to-transparent p-4 text-white font-headline text-title-md">${lb}</figcaption></figure>`).join('')}
+            ${(state.facilities || defaultState().facilities).map(fac => {
+              const imgs = (Array.isArray(fac.images) && fac.images.length) ? fac.images : ['site/assets/images/algrenta-facility.jpg'];
+              const cnt = imgs.length;
+              const lbl = cnt === 1 ? 'صورة واحدة' : (cnt === 2 ? 'صورتان' : cnt + ' صور');
+              return `<button type="button" onclick="openFacilityModal(${fac.id})" class="card-athletic group relative h-60 rounded-2xl overflow-hidden shadow-md bg-stadium-dark text-right cursor-pointer block w-full" aria-label="عرض صور ${esc(fac.title)}">
+                <img src="${esc(imgs[0])}" alt="${esc(fac.title)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/65 backdrop-blur-sm text-white px-2.5 py-1 font-headline text-[11px] group-hover:bg-primary transition-colors"><span class="material-symbols-outlined text-[14px]">collections</span><span>${esc(lbl)}</span></span>
+                <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stadium-dark/90 via-stadium-dark/40 to-transparent p-4 text-white font-headline text-title-md flex items-center justify-between gap-2"><span>${esc(fac.title)}</span><span class="material-symbols-outlined text-title-sm opacity-80 group-hover:-translate-x-1 transition-transform">arrow_back</span></span>
+              </button>`;
+            }).join('')}
           </div>
         </div></section>
 
@@ -783,7 +1093,16 @@
 
         <section class="bg-primary text-white py-14 px-6"><div class="max-w-[1200px] mx-auto flex flex-wrap justify-between items-center gap-6"><div><h2 class="font-headline text-headline-md">جاهز لبدء رحلتك في أكاديمية القرينتا؟</h2><p class="text-white/85 mt-1">احجز حصتك التجريبية المجانية اليوم.</p></div><button type="button" onclick="nav('contact')" class="btn-sheen rounded-full bg-stadium-dark text-white px-8 py-3.5 font-headline text-label-lg">احجز الآن مجاناً</button></div></section>`;
       } else if (page === 'programs') {
-        box.innerHTML = `<section class="bg-stadium-dark py-16 px-6"><div class="max-w-[1200px] mx-auto flex flex-col items-center gap-10">${brush('برامجنا التدريبية','h1')}<div class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">${state.programs.map(progCard).join('')}</div></div></section>`;
+        const svs = state.services || [];
+        const footballProgs = state.programs.filter(p => !/بادل|سلة|سباحة|مسابح/.test(String(p.title || '')));
+        const multiProgs = state.programs.filter(p => /بادل|سلة|سباحة|مسابح/.test(String(p.title || '')));
+        const gridCols = n => n === 3 ? 'md:grid-cols-3' : (n === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-4');
+        box.innerHTML = `<section class="relative bg-stadium-dark py-16 px-6 overflow-hidden"><img src="${esc(state.images?.servicesBg||'site/assets/images/algrenta-facility.jpg')}" class="parallax-bg absolute inset-0 w-full h-full object-cover opacity-20"><div class="absolute inset-0 bg-stadium-dark/85"></div><div class="relative z-10 max-w-[1200px] mx-auto space-y-14">
+          <div class="text-center space-y-3">${brush('برامجنا التدريبية','h1')}<p class="text-body-lg text-on-stadium-muted max-w-2xl mx-auto">اختر الباقة الأنسب لعمر اللاعب ومستواه في كرة القدم أو البادل أو كرة السلة أو السباحة، مع حصة تقييم مجانية قبل الاشتراك.</p></div>
+          ${footballProgs.length?`<div class="space-y-6"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3"><h2 class="font-headline text-headline-sm text-white flex items-center gap-2.5"><span class="w-9 h-9 rounded-xl bg-primary/25 border border-primary-container/50 flex items-center justify-center"><span class="material-symbols-outlined text-primary-container text-[20px]">sports_soccer</span></span><span>مسارات أكاديمية كرة القدم</span></h2><span class="text-label-sm text-on-stadium-muted">${footballProgs.length} باقات متدرجة</span></div><div class="w-full grid grid-cols-1 ${gridCols(footballProgs.length)} gap-6 items-stretch">${footballProgs.map((p,i)=>progCard(p,i)).join('')}</div></div>`:''}
+          ${multiProgs.length?`<div class="space-y-6"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3"><h2 class="font-headline text-headline-sm text-white flex items-center gap-2.5"><span class="w-9 h-9 rounded-xl bg-primary/25 border border-primary-container/50 flex items-center justify-center"><span class="material-symbols-outlined text-primary-container text-[20px]">pool</span></span><span>ملاعب البادل • كرة السلة • السباحة</span></h2><span class="text-label-sm text-on-stadium-muted">${multiProgs.length} أكاديميات رياضية</span></div><div class="w-full grid grid-cols-1 ${gridCols(multiProgs.length)} gap-6 items-stretch">${multiProgs.map((p,i)=>progCard(p,i+10)).join('')}</div></div>`:''}
+        </div></section>
+        ${svs.length?`<section class="bg-light-surface-container-low py-16 px-6 border-t border-light-outline-variant"><div class="max-w-[1200px] mx-auto space-y-10"><div class="text-center space-y-3">${brush('خدماتنا ومرافقنا الإضافية')}<p class="text-body-md text-light-on-surface-variant max-w-2xl mx-auto">خدمات رياضية متكاملة مصممة لدعم تطور اللاعبين وتوفير تجربة راقية لجميع الأعضاء.</p></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">${svs.map(sv=>`<article class="card-athletic rounded-xl bg-white border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between"><div><div class="h-44 overflow-hidden bg-stadium-dark"><img src="${esc(sv.img||'site/assets/images/algrenta-gym-service.jpg')}" class="w-full h-full object-cover"></div><div class="p-5 space-y-2"><h3 class="font-headline text-title-md">${esc(sv.title)}</h3><p class="text-body-sm text-light-on-surface-variant">${esc(sv.desc||'')}</p></div></div><div class="px-5 pb-5 flex items-center justify-between gap-2"><span class="font-headline text-label-sm text-primary">${esc(sv.priceLabel||'')}</span><button type="button" onclick="nav('contact')" class="rounded-full bg-primary text-white px-4 py-1.5 font-headline text-label-sm hover:bg-primary-container">احجز</button></div></article>`).join('')}</div></div></section>`:''}`;
       } else if (page === 'stories') {
         const sp = state.stories.find(x => x.spotlight) || state.stories[0];
         const filtered = storyFilter === 'الكل' ? state.stories : state.stories.filter(x => (x.sport||'كرة القدم') === storyFilter);
@@ -821,7 +1140,7 @@
         box.innerHTML = `<section class="bg-light-surface-container-low py-14 px-6"><div class="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-7 rounded-xl bg-white border border-light-outline-variant shadow-sm overflow-hidden">
             <div class="p-6 border-b border-light-outline-variant flex items-center justify-between"><h1 class="font-headline text-title-lg">المنتجات المختارة</h1><button type="button" onclick="cartClear()" class="text-error font-label text-label-sm hover:underline">تفريغ السلة</button></div>
-            <div class="divide-y divide-light-outline-variant">${state.cart.map(c=>`<div class="p-5 flex flex-wrap items-center justify-between gap-4"><div class="flex items-center gap-3"><img src="${esc(c.img)}" class="w-16 h-16 object-contain bg-light-surface-container-low rounded p-1"><div><div class="font-headline">${esc(c.name)}</div><div class="text-body-sm text-primary">${fmtPrice(c.price)}</div></div></div><div class="flex items-center gap-2"><button type="button" onclick="cartQty(${c.id},-1)" class="w-8 h-8 rounded-full bg-light-surface-container font-bold">-</button><span class="w-8 text-center font-mono">${c.qty}</span><button type="button" onclick="cartQty(${c.id},1)" class="w-8 h-8 rounded-full bg-light-surface-container font-bold">+</button></div><div class="font-headline">${fmtPrice(c.price*c.qty)}</div><button type="button" onclick="cartRemove(${c.id})" class="text-error"><span class="material-symbols-outlined">delete</span></button></div>`).join('')}</div>
+            <div class="divide-y divide-light-outline-variant">${state.cart.map(c=>{const ck=String(c.key||c.id);const vLbl=[c.size?'المقاس/الخيار: '+c.size:'',c.color?'اللون: '+c.color:''].filter(Boolean).join(' • ');return `<div class="p-5 flex flex-wrap items-center justify-between gap-4"><div class="flex items-center gap-3"><img src="${esc(c.img)}" class="w-16 h-16 object-contain bg-light-surface-container-low rounded p-1"><div><div class="font-headline">${esc(c.name)}</div>${vLbl?`<span class="inline-block mt-0.5 rounded-full bg-light-surface-container px-2.5 py-0.5 text-[11px] font-headline text-light-on-surface-variant">${esc(vLbl)}</span>`:''}<div class="text-body-sm text-primary">${fmtPrice(c.price)}</div></div></div><div class="flex items-center gap-2"><button type="button" onclick="cartQty('${esc(ck)}',-1)" class="w-8 h-8 rounded-full bg-light-surface-container font-bold">-</button><span class="w-8 text-center font-mono">${c.qty}</span><button type="button" onclick="cartQty('${esc(ck)}',1)" class="w-8 h-8 rounded-full bg-light-surface-container font-bold">+</button></div><div class="font-headline">${fmtPrice(c.price*c.qty)}</div><button type="button" onclick="cartRemove('${esc(ck)}')" class="text-error"><span class="material-symbols-outlined">delete</span></button></div>`;}).join('')}</div>
             <div class="p-6 bg-light-surface-container-low flex justify-between font-headline text-title-lg"><span>الإجمالي الكلي</span><span class="text-primary">${fmtPrice(total)}</span></div>
           </div>
           <form onsubmit="checkoutSubmit(event)" class="lg:col-span-5 rounded-xl bg-primary-container text-white p-7 shadow-md space-y-3.5">
@@ -836,11 +1155,10 @@
       } else if (page === 'blog') {
         box.innerHTML = `<section class="bg-white py-16 px-6"><div class="max-w-[1200px] mx-auto space-y-10"><div class="text-center">${brush('أحدث الأخبار والنصائح','h1')}</div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${state.posts.map(p=>`<article class="rounded-lg border border-light-outline-variant shadow-sm overflow-hidden flex flex-col justify-between"><div><img src="${esc(p.img)}" class="w-full h-52 object-cover"><div class="p-5 space-y-2"><span class="text-body-sm text-light-on-surface-variant">${esc(p.date)} • ${esc(p.cat)}</span><h2 class="font-headline text-title-lg">${esc(p.title)}</h2><p class="text-body-md text-light-on-surface-variant">${esc(p.excerpt)}</p></div></div><div class="px-5 pb-5"><button type="button" onclick="openPost(${p.id})" class="font-headline text-label-md text-primary hover:underline">اقرأ المزيد ←</button></div></article>`).join('')}</div></div></section>`;
       } else if (page === 'calendar') {
-        const rows = calCity === 'الكل' ? state.schedule : state.schedule.filter(r => r.city === calCity || r.city === 'الكل');
-        box.innerHTML = `<section class="bg-white py-16 px-6"><div class="max-w-[1200px] mx-auto space-y-10"><div class="text-center">${brush('التقويم والملاعب','h1')}</div>
-          <div class="flex flex-wrap gap-2 justify-center">${['الكل','الرياض','جدة','الدمام'].map(c=>`<button type="button" onclick="setCalCity('${c}')" class="rounded-full px-5 py-2 font-headline text-label-md ${calCity===c?'bg-primary text-white':'bg-light-surface-container'}">${c}</button>`).join('')}</div>
+        const rows = state.schedule;
+        box.innerHTML = `<section class="bg-white py-16 px-6"><div class="max-w-[1200px] mx-auto space-y-10"><div class="text-center space-y-3">${brush('التقويم والملاعب','h1')}<p class="text-body-lg text-light-on-surface-variant">جدول الحصص الأسبوعي وموقعنا المعتمد في <strong>فرع جدة — حي أبرق الرغامة</strong></p></div>
           <div class="overflow-x-auto rounded-lg border border-light-outline-variant shadow-sm"><table class="w-full text-right"><thead class="bg-stadium-dark text-white font-headline"><tr><th class="p-4">اليوم</th><th class="p-4">الفترة الأولى</th><th class="p-4">الفترة الثانية</th><th class="p-4">الملعب</th></tr></thead><tbody class="divide-y divide-light-outline-variant">${rows.map((r,i)=>`<tr class="${i%2?'bg-light-surface-container-low':''}"><td class="p-4 font-headline">${esc(r.day)}</td><td class="p-4">${esc(r.slot1)}</td><td class="p-4">${esc(r.slot2)}</td><td class="p-4 text-light-on-surface-variant">${esc(r.venue)}</td></tr>`).join('')}</tbody></table></div>
-          <div id="venues" class="grid grid-cols-1 md:grid-cols-3 gap-6">${state.branches.map(b=>`<article class="card-athletic rounded-lg border border-light-outline-variant shadow-sm p-6 space-y-3"><span class="material-symbols-outlined text-headline-md text-primary">stadium</span><h3 class="font-headline text-title-lg">فرع ${esc(b.name)}</h3><p class="text-body-sm text-light-on-surface-variant">${esc(b.desc)}</p><div class="pt-2 border-t border-light-outline-variant flex justify-between items-center text-label-sm"><span>${esc(b.address||'')}</span><button type="button" onclick="nav('contact')" class="font-headline text-primary hover:underline">احجز هنا</button></div></article>`).join('')}</div>
+          <div id="venues" class="${state.branches.length===1?'max-w-2xl mx-auto':'grid grid-cols-1 md:grid-cols-3 gap-6'}">${state.branches.map(b=>`<article class="card-athletic rounded-2xl border border-primary/25 bg-light-surface-container-low shadow-sm p-7 space-y-3 text-center"><span class="icon-squircle icon-squircle-burgundy mx-auto"><i data-lucide="map-pin" class="w-6 h-6"></i></span><h3 class="font-headline text-headline-sm text-primary">فرع ${esc(b.name)}</h3><p class="text-body-md text-light-on-surface-variant">${esc(b.desc)}</p><div class="pt-3 border-t border-light-outline-variant flex flex-wrap justify-between items-center gap-3 text-label-sm"><span class="text-light-on-surface">${esc(b.address||'')}</span><button type="button" onclick="nav('contact')" class="rounded-full bg-primary text-white px-5 py-2 font-headline hover:bg-primary-container">احجز هنا</button></div></article>`).join('')}</div>
           ${mapCard('h-[380px] md:h-[440px]')}
         </div></section>`;
       } else if (page === 'contact') {
@@ -864,13 +1182,29 @@
       const navItems = [
         ['profile','person','ملفي الشخصي'],
         ['schedule','calendar_month','جدول التدريبات'],
+        ['attendance','fact_check','سجل الحضور والانصراف'],
         ['progress','monitoring','تقارير التطور'],
         ['orders','local_shipping','طلبات المتجر'],
         ['billing','receipt_long','الاشتراكات والفواتير'],
         ['settings','settings','إعدادات الحساب'],
       ];
-      document.getElementById('portal-nav').innerHTML = navItems.map(([k,ic,lb])=>`<button type="button" onclick="renderPortal('${k}')" class="w-full text-right flex items-center gap-3 rounded-lg px-4 py-2.5 transition-colors ${tab===k?'bg-primary text-white font-headline':'text-on-stadium-muted hover:bg-stadium-surface hover:text-white'}"><span class="material-symbols-outlined text-title-md">${ic}</span><span>${lb}</span></button>`).join('');
-      document.getElementById('portal-header').innerHTML = `<div class="flex items-center gap-4">${avatarHtml(p,'w-14 h-14')}<div><h1 class="font-headline text-headline-md">مرحباً، ${esc(p.name)}</h1><span class="text-body-sm text-light-on-surface-variant">${esc(p.program)} • ${esc(p.branch)}</span></div></div><button type="button" onclick="renderPortal('schedule')" class="rounded-full bg-primary text-white px-5 py-2.5 font-headline text-label-md hover:bg-primary-container">حجز حصة إضافية</button>`;
+      document.getElementById('portal-nav').innerHTML = navItems.map(([k,ic,lb])=>`<button type="button" onclick="renderPortal('${k}')" class="shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 font-headline text-label-sm transition-all ${tab===k?'bg-primary text-white shadow-sm':'bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container'}"><span class="material-symbols-outlined text-body-md">${ic}</span><span>${lb}</span></button>`).join('');
+      document.getElementById('portal-header').innerHTML = `<div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 shrink-0 cursor-pointer" onclick="nav('home')">${LOGO_SVG}</div>
+          ${avatarHtml(p,'w-14 h-14 border-white/80')}
+          <div>
+            <div class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-headline mb-1"><span class="w-2 h-2 rounded-full bg-green-400"></span><span>بوابة العضو وولي الأمر</span></div>
+            <h1 class="font-headline text-headline-sm sm:text-headline-md text-white">أهلاً بك، ${esc(p.name)}</h1>
+            <span class="text-body-sm text-white/80">${esc(p.program)} • ${esc(p.branch)}</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="renderPortal('schedule')" class="rounded-full bg-white text-primary px-5 py-2 font-headline text-label-sm hover:bg-white/90 transition-colors">حجز حصة إضافية</button>
+          <button type="button" onclick="nav('shop')" class="rounded-full bg-white/15 hover:bg-white/25 text-white px-4 py-2 font-headline text-label-sm transition-colors">المتجر</button>
+          <button type="button" onclick="nav('home')" class="rounded-full border border-white/40 hover:bg-white/15 text-white px-4 py-2 font-headline text-label-sm transition-colors">العودة للموقع</button>
+        </div>
+      </div>`;
 
       const attPct = Math.min(100, Math.round((p.attended / Math.max(1, p.total)) * 100));
       const c = document.getElementById('portal-content');
@@ -892,14 +1226,22 @@
           <div class="xl:col-span-7 rounded-lg bg-white border border-light-outline-variant p-6 space-y-4"><h2 class="font-headline text-title-lg">جدول الحصص وتأكيد الحضور</h2>${sessionRows(p)}</div>
           <form onsubmit="bookExtra(event)" class="xl:col-span-5 rounded-lg bg-white border border-light-outline-variant p-6 space-y-4"><h2 class="font-headline text-title-lg text-primary">طلب حصة تدريبية إضافية</h2><select name="program" class="w-full rounded-full border-light-outline px-4 py-2.5">${state.programs.map(x=>`<option>${esc(x.title)}</option>`).join('')}</select><select name="branch" class="w-full rounded-full border-light-outline px-4 py-2.5">${state.branches.map(b=>`<option>${esc(b.name)}</option>`).join('')}</select><input name="note" placeholder="الوقت المفضل (مثال: الجمعة 5 م)" class="w-full rounded-full border-light-outline px-4 py-2.5"><button type="submit" class="w-full rounded-full bg-primary text-white py-3 font-headline hover:bg-primary-container">إرسال طلب الحصة للإدارة</button></form>
         </div>`;
+      } else if (tab === 'attendance') {
+        const logs = (state.attendanceLogs || []).filter(x => x.playerId === p.id).sort((a, b) => b.date.localeCompare(a.date));
+        const stBadge = { present: ['حاضر','bg-success text-white'], late: ['متأخر','bg-primary-container text-white'], absent: ['غائب','bg-error text-white'], excused: ['بعذر','bg-light-surface-container text-primary'] };
+        c.innerHTML = `<div class="rounded-lg bg-white border border-light-outline-variant overflow-hidden">
+          <div class="p-6 border-b border-light-outline-variant flex flex-wrap justify-between items-center gap-2"><h2 class="font-headline text-title-lg">سجل الحضور والانصراف</h2><span class="text-label-sm text-light-on-surface-variant">يتم تحديثه مباشرة من إدارة الأكاديمية</span></div>
+          <div class="overflow-x-auto"><table class="w-full text-right"><thead class="bg-light-surface-container-low font-headline text-label-md"><tr><th class="p-4">التاريخ</th><th class="p-4">الحالة</th><th class="p-4">وقت الحضور</th><th class="p-4">وقت الانصراف</th><th class="p-4">المدة</th><th class="p-4">ملاحظة</th></tr></thead>
+          <tbody class="divide-y divide-light-outline-variant">${logs.length ? logs.map(l => { const sb = stBadge[l.status] || ['—','bg-light-surface-container text-light-on-surface']; return `<tr><td class="p-4 font-mono">${esc(l.date)}</td><td class="p-4"><span class="rounded-full px-3 py-1 text-label-sm ${sb[1]}">${sb[0]}</span></td><td class="p-4 font-mono" dir="ltr">${esc(l.checkIn || '—')}</td><td class="p-4 font-mono" dir="ltr">${esc(l.checkOut || (l.checkIn ? 'متواجد الآن' : '—'))}</td><td class="p-4 text-primary font-headline">${esc(calcDur(l.checkIn, l.checkOut))}</td><td class="p-4 text-body-sm text-light-on-surface-variant">${esc(l.note || '—')}</td></tr>`; }).join('') : '<tr><td colspan="6" class="p-8 text-center text-light-on-surface-variant">لا توجد سجلات حضور وانصراف مسجلة بعد.</td></tr>'}</tbody></table></div>
+        </div>`;
       } else if (tab === 'progress') {
-        c.innerHTML = `<div class="rounded-lg bg-white border border-light-outline-variant p-8 space-y-6"><div class="flex justify-between items-center"><h2 class="font-headline text-headline-md">تقرير التطور الفني والبدني الكامل</h2><span class="rounded-full bg-primary text-white px-4 py-1 font-headline">${p.rating} / 10</span></div>${skillBars(p.skills)}<div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-5"><h3 class="font-headline text-title-md mb-1">توجيه المدرب الحالي</h3><p class="text-body-md text-light-on-surface-variant">${esc(p.coachNote)}</p></div><p class="text-label-sm text-light-on-surface-variant">💡 جرّب تعديل نسب المهارات من <strong>لوحة الإدارة → اللاعبون والأعضاء</strong> وستتحدث هنا فوراً!</p></div>`;
+        c.innerHTML = `<div class="rounded-2xl bg-white border border-light-outline-variant p-8 space-y-6 shadow-sm"><div class="flex justify-between items-center"><h2 class="font-headline text-headline-md">تقرير التطور الفني والبدني الكامل</h2><span class="rounded-full bg-primary text-white px-4 py-1 font-headline">${p.rating} / 10</span></div>${skillBars(p.skills)}<div class="rounded-xl bg-light-surface-container-low border border-light-outline-variant p-5"><h3 class="font-headline text-title-md mb-1">توجيه المدرب الحالي</h3><p class="text-body-md text-light-on-surface-variant">${esc(p.coachNote)}</p></div><p class="text-label-sm text-light-on-surface-variant">يتم تحديث هذا التقرير دورياً بعد كل تقييم رسمي للاعب في الأكاديمية.</p></div>`;
       } else if (tab === 'orders') {
-        const myOrd = state.orders;
+        const myOrd = state.orders.filter(o => o.customer === p.name || o.phone === p.phone);
         const badge = { pending:['جديد','bg-light-surface-container text-primary'], processing:['قيد التجهيز','bg-primary-container text-white'], shipped:['تم الشحن','bg-stadium-dark text-white'], delivered:['تم التوصيل','bg-success text-white'], cancelled:['ملغي','bg-error text-white'] };
-        c.innerHTML = `<div class="rounded-lg bg-white border border-light-outline-variant p-6 space-y-4"><div class="flex justify-between items-center"><h2 class="font-headline text-title-lg">تتبع طلبات المتجر</h2><button type="button" onclick="nav('shop')" class="rounded-full bg-primary text-white px-4 py-1.5 font-headline text-label-sm">طلب جديد</button></div>${myOrd.map(o=>{const b=badge[o.status]||badge.pending;return `<div class="rounded-lg border border-light-outline-variant p-4 space-y-2"><div class="flex justify-between items-center"><span class="font-mono text-primary">#${esc(o.id)}</span><span class="rounded-full px-3 py-1 text-label-sm ${b[1]}">${b[0]}</span></div><div class="text-body-sm text-light-on-surface-variant">${o.items.map(i=>`${esc(i.name)} ×${i.qty}`).join(' • ')}</div><div class="font-headline">${fmtPrice(o.total)} • ${esc(o.city)} • ${esc(o.date)}</div></div>`;}).join('')}</div>`;
+        c.innerHTML = `<div class="rounded-2xl bg-white border border-light-outline-variant p-6 space-y-4 shadow-sm"><div class="flex justify-between items-center"><h2 class="font-headline text-title-lg">طلباتي من المتجر</h2><button type="button" onclick="nav('shop')" class="rounded-full bg-primary text-white px-4 py-1.5 font-headline text-label-sm">طلب جديد</button></div>${myOrd.length ? myOrd.map(o=>{const b=badge[o.status]||badge.pending;return `<div class="rounded-xl border border-light-outline-variant p-4 space-y-2"><div class="flex flex-wrap justify-between items-center gap-2"><span class="font-mono text-primary">#${esc(o.id)}</span><div class="flex items-center gap-2"><span class="rounded-full px-3 py-1 text-label-sm ${b[1]}">${b[0]}</span><button type="button" onclick="openOrderInvoice('${esc(o.id)}')" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container hover:bg-primary hover:text-white px-3 py-1 font-headline text-label-sm transition-colors"><span class="material-symbols-outlined text-body-md">receipt_long</span><span>فاتورة</span></button></div></div><div class="text-body-sm text-light-on-surface-variant">${o.items.map(i=>`${esc(i.name)} ×${i.qty}`).join(' • ')}</div><div class="font-headline">${fmtPrice(o.total)} • ${esc(o.city)} • ${esc(o.date)}</div></div>`;}).join('') : '<div class="py-10 text-center text-light-on-surface-variant">لا توجد طلبات مسجلة باسمك حتى الآن.</div>'}</div>`;
       } else if (tab === 'billing') {
-        c.innerHTML = `<div class="rounded-lg bg-white border border-light-outline-variant overflow-hidden"><div class="p-6 border-b border-light-outline-variant flex justify-between items-center"><h2 class="font-headline text-title-lg">سجل الفواتير والاشتراكات</h2><button type="button" onclick="window.print()" class="rounded-full bg-light-surface-container px-4 py-1.5 font-headline text-label-sm">طباعة الكشف</button></div><div class="overflow-x-auto"><table class="w-full text-right"><thead class="bg-light-surface-container-low font-headline text-label-md"><tr><th class="p-4">رقم العملية</th><th class="p-4">التفاصيل</th><th class="p-4">التاريخ</th><th class="p-4">المبلغ</th><th class="p-4">الحالة</th></tr></thead><tbody class="divide-y divide-light-outline-variant">${p.invoices.map(i=>`<tr><td class="p-4 font-mono">${esc(i.id)}</td><td class="p-4 font-headline">${esc(i.title)}</td><td class="p-4 text-light-on-surface-variant">${esc(i.date)}</td><td class="p-4 font-headline">${fmtPrice(i.amount)}</td><td class="p-4"><span class="rounded-full px-3 py-1 text-label-sm ${i.status==='paid'||i.status==='delivered'?'bg-success text-white':'bg-light-surface-container text-primary'}">${i.status==='paid'?'مدفوع':i.status==='delivered'?'تم التوصيل':'قيد المراجعة'}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+        c.innerHTML = `<div class="rounded-lg bg-white border border-light-outline-variant overflow-hidden"><div class="p-6 border-b border-light-outline-variant flex justify-between items-center"><h2 class="font-headline text-title-lg">سجل الفواتير والاشتراكات</h2><span class="text-label-sm text-light-on-surface-variant">اضغط على «فاتورة» لطباعة فاتورة منفصلة لكل عملية</span></div><div class="overflow-x-auto"><table class="w-full text-right"><thead class="bg-light-surface-container-low font-headline text-label-md"><tr><th class="p-4">رقم العملية</th><th class="p-4">التفاصيل</th><th class="p-4">التاريخ</th><th class="p-4">المبلغ</th><th class="p-4">الحالة</th><th class="p-4">طباعة</th></tr></thead><tbody class="divide-y divide-light-outline-variant">${p.invoices.map(i=>`<tr><td class="p-4 font-mono">${esc(i.id)}</td><td class="p-4 font-headline">${esc(i.title)}</td><td class="p-4 text-light-on-surface-variant">${esc(i.date)}</td><td class="p-4 font-headline">${fmtPrice(i.amount)}</td><td class="p-4"><span class="rounded-full px-3 py-1 text-label-sm ${i.status==='paid'||i.status==='delivered'?'bg-success text-white':'bg-light-surface-container text-primary'}">${i.status==='paid'?'مدفوع':i.status==='delivered'?'تم التوصيل':'قيد المراجعة'}</span></td><td class="p-4"><button type="button" onclick="openPlayerInvoice('${esc(i.id)}')" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container hover:bg-primary hover:text-white px-3 py-1 font-headline text-label-sm transition-colors"><span class="material-symbols-outlined text-body-md">print</span><span>فاتورة</span></button></td></tr>`).join('')}</tbody></table></div></div>`;
       } else if (tab === 'settings') {
         c.innerHTML = `<form onsubmit="savePlayerSettings(event)" class="max-w-xl rounded-lg bg-white border border-light-outline-variant p-6 space-y-4"><h2 class="font-headline text-title-lg">تحديث بيانات الحساب</h2><label class="block text-label-sm">الاسم الكامل<input name="name" required value="${esc(p.name)}" class="mt-1 w-full rounded-full border-light-outline px-4 py-2.5"></label><label class="block text-label-sm">رقم الجوال<input name="phone" value="${esc(p.phone)}" class="mt-1 w-full rounded-full border-light-outline px-4 py-2.5"></label><label class="block text-label-sm">الفرع المفضل<select name="branch" class="mt-1 w-full rounded-full border-light-outline px-4 py-2.5">${state.branches.map(b=>`<option ${p.branch===b.name?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label><button type="submit" class="rounded-full bg-primary text-white px-7 py-2.5 font-headline hover:bg-primary-container">حفظ التغييرات</button></form>`;
       }
@@ -945,6 +1287,7 @@
         ['overview','dashboard','نظرة عامة'],
         ['trials','event_available','الحصص التجريبية', pendingTrials],
         ['players','groups','اللاعبون والأعضاء'],
+        ['attendance','fact_check','الحضور والانصراف'],
         ['programs','sports_soccer','البرامج والمدربون'],
         ['orders','shopping_bag','طلبات المتجر'],
         ['products','inventory_2','منتجات المتجر'],
@@ -955,7 +1298,7 @@
       ];
       document.getElementById('admin-nav').innerHTML = navItems.map(([k,ic,lb,badge])=>`<button type="button" onclick="renderAdmin('${k}')" class="w-full flex items-center justify-between gap-2 rounded-lg px-4 py-2.5 transition-colors ${tab===k?'bg-primary text-white font-headline':'text-on-stadium-muted hover:bg-stadium-surface hover:text-white'}"><span class="flex items-center gap-3"><span class="material-symbols-outlined text-title-md">${ic}</span><span>${lb}</span></span>${badge>0?`<span class="min-w-5 h-5 px-1.5 rounded-full ${tab===k?'bg-white text-primary':'bg-primary text-white'} font-mono text-label-sm flex items-center justify-center">${badge}</span>`:''}</button>`).join('');
       const titles = Object.fromEntries(navItems.map(([k,,lb])=>[k,lb]));
-      document.getElementById('admin-header').innerHTML = `<div><h1 class="font-headline text-headline-md">${titles[tab]||''}</h1><span class="text-body-sm text-light-on-surface-variant">الاثنين، 21 ديسمبر 2026 • جميع الفروع</span></div><div class="flex items-center gap-3"><button type="button" onclick="renderAdmin('trials')" class="relative w-10 h-10 rounded-full bg-light-surface-container flex items-center justify-center"><span class="material-symbols-outlined">notifications</span>${pendingTrials>0?'<span class="absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-primary"></span>':''}</button><div class="flex items-center gap-2 pr-3 border-r border-light-outline-variant"><span class="w-10 h-10 rounded-full bg-primary text-white font-headline flex items-center justify-center">خ</span><div class="hidden sm:block text-label-sm"><div class="font-headline">خالد السبيعي</div><div class="text-light-on-surface-variant">المدير العام</div></div></div></div>`;
+      document.getElementById('admin-header').innerHTML = `<div><h1 class="font-headline text-headline-md">${titles[tab]||''}</h1><span class="text-body-sm text-light-on-surface-variant">الاثنين، 21 ديسمبر 2026 • فرع جدة — حي أبرق الرغامة</span></div><div class="flex items-center gap-3"><button type="button" onclick="renderAdmin('trials')" class="relative w-10 h-10 rounded-full bg-light-surface-container flex items-center justify-center"><span class="material-symbols-outlined">notifications</span>${pendingTrials>0?'<span class="absolute top-1.5 left-1.5 w-2.5 h-2.5 rounded-full bg-primary"></span>':''}</button><div class="flex items-center gap-2 pr-3 border-r border-light-outline-variant"><span class="w-10 h-10 rounded-full bg-primary text-white font-headline flex items-center justify-center">خ</span><div class="hidden sm:block text-label-sm"><div class="font-headline">خالد السبيعي</div><div class="text-light-on-surface-variant">المدير العام</div></div></div></div>`;
 
       const c = document.getElementById('admin-content');
       const rev = state.orders.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.total,0) + state.players.flatMap(p=>p.invoices).filter(i=>i.status==='paid'&&i.id.startsWith('#INV')).reduce((s,i)=>s+i.amount,0);
@@ -1008,13 +1351,119 @@
             </div>
           </div>
         </details>`).join('')}</div>`;
+      } else if (tab === 'attendance') {
+        const logs = (state.attendanceLogs || []).filter(x => x.date === attDate);
+        const byPlayer = Object.fromEntries(logs.map(x => [x.playerId, x]));
+        const totalM = state.players.length;
+        const presentC = logs.filter(x => x.status === 'present' || x.status === 'late').length;
+        const insideC = logs.filter(x => (x.status === 'present' || x.status === 'late') && x.checkIn && !x.checkOut).length;
+        const absentC = logs.filter(x => x.status === 'absent' || x.status === 'excused').length;
+        const rows = state.players.filter(pl => {
+          const log = byPlayer[pl.id];
+          const matchQ = !attSearch.trim() || pl.name.toLowerCase().includes(attSearch.trim().toLowerCase()) || String(pl.phone||'').includes(attSearch.trim());
+          if (!matchQ) return false;
+          if (attFilter === 'all') return true;
+          if (attFilter === 'inside') return log && (log.status === 'present' || log.status === 'late') && log.checkIn && !log.checkOut;
+          if (attFilter === 'unmarked') return !log;
+          return log && log.status === attFilter;
+        });
+        c.innerHTML = `<div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="rounded-lg bg-white border border-light-outline-variant p-5"><div class="text-label-sm text-light-on-surface-variant mb-1">إجمالي الأعضاء</div><div class="font-headline text-headline-lg">${totalM}</div></div>
+          <div class="rounded-lg bg-white border border-light-outline-variant p-5"><div class="text-label-sm text-light-on-surface-variant mb-1">حضروا بتاريخ ${esc(attDate)}</div><div class="font-headline text-headline-lg text-success">${presentC}</div></div>
+          <div class="rounded-lg bg-white border border-light-outline-variant p-5"><div class="text-label-sm text-light-on-surface-variant mb-1">متواجدون الآن (لم ينصرفوا)</div><div class="font-headline text-headline-lg text-primary">${insideC}</div></div>
+          <div class="rounded-lg bg-white border border-light-outline-variant p-5"><div class="text-label-sm text-light-on-surface-variant mb-1">غياب / بعذر</div><div class="font-headline text-headline-lg text-error">${absentC}</div></div>
+        </div>
+        <div class="rounded-lg bg-white border border-light-outline-variant p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 font-headline text-label-sm"><span>التاريخ:</span><input type="date" value="${esc(attDate)}" onchange="setAttDate(this.value)" class="rounded-full border-light-outline px-4 py-1.5 text-body-sm"></label>
+            <input type="search" value="${esc(attSearch)}" oninput="setAttSearch(this.value)" placeholder="ابحث باسم العضو أو جواله..." class="rounded-full border-light-outline px-4 py-1.5 text-body-sm min-w-[210px]">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="attBulkPresent()" class="inline-flex items-center gap-1.5 rounded-full bg-success text-white px-4 py-2 font-headline text-label-sm hover:opacity-90"><span class="material-symbols-outlined text-body-md">done_all</span><span>تحضير الكل الآن</span></button>
+            <button type="button" onclick="openDailyAttendanceSheet()" class="no-print inline-flex items-center gap-1.5 rounded-full bg-primary text-white px-5 py-2 font-headline text-label-sm hover:bg-primary-container"><span class="material-symbols-outlined text-body-md">receipt_long</span><span>كشف اليوم (طباعة / PDF)</span></button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">${[['all','الكل'],['present','حاضر'],['inside','متواجد الآن'],['late','متأخر'],['absent','غائب'],['excused','بعذر'],['unmarked','لم يُسجّل']].map(([k,v])=>`<button type="button" onclick="setAttFilter('${k}')" class="rounded-full px-4 py-1.5 font-headline text-label-sm ${attFilter===k?'bg-primary text-white':'bg-white border border-light-outline-variant'}">${v}</button>`).join('')}</div>
+        <div class="space-y-3">${rows.length ? rows.map(pl => {
+          const log = byPlayer[pl.id] || { status: '', checkIn: '', checkOut: '', note: '' };
+          const dur = calcDur(log.checkIn, log.checkOut);
+          const isInside = (log.status === 'present' || log.status === 'late') && log.checkIn && !log.checkOut;
+          return `<form onsubmit="attSaveRow(event, ${pl.id})" class="rounded-lg bg-white border ${isInside?'border-success':'border-light-outline-variant'} p-4 grid grid-cols-1 xl:grid-cols-12 gap-3 items-center shadow-sm">
+            <div class="xl:col-span-3 flex items-center gap-3">
+              ${avatarHtml(pl, 'w-12 h-12')}
+              <div class="min-w-0">
+                <div class="font-headline text-title-sm truncate">${esc(pl.name)}</div>
+                <div class="text-label-sm text-light-on-surface-variant truncate">${esc(pl.program)}</div>
+                ${isInside ? '<span class="inline-block mt-0.5 rounded-full bg-success/15 text-success px-2.5 py-0.5 text-[11px] font-headline">● متواجد الآن</span>' : ''}
+              </div>
+            </div>
+            <div class="xl:col-span-2">
+              <label class="block text-[11px] text-light-on-surface-variant mb-0.5">الحالة</label>
+              <select name="status" class="w-full rounded-full border-light-outline px-3 py-1.5 text-label-sm">
+                <option value="" ${!log.status?'selected':''}>— لم يُسجّل —</option>
+                <option value="present" ${log.status==='present'?'selected':''}>حاضر</option>
+                <option value="late" ${log.status==='late'?'selected':''}>متأخر</option>
+                <option value="absent" ${log.status==='absent'?'selected':''}>غائب</option>
+                <option value="excused" ${log.status==='excused'?'selected':''}>بعذر</option>
+              </select>
+            </div>
+            <div class="xl:col-span-2">
+              <label class="block text-[11px] text-light-on-surface-variant mb-0.5">وقت الحضور</label>
+              <div class="flex gap-1">
+                <input type="time" name="checkIn" value="${esc(log.checkIn||'')}" class="flex-1 min-w-0 rounded-full border-light-outline px-2.5 py-1.5 text-label-sm">
+                <button type="button" onclick="attQuickCheckIn(${pl.id})" title="تسجيل حضور الآن" class="no-print shrink-0 rounded-full bg-success text-white px-2.5 py-1 text-[11px] font-headline">الآن</button>
+              </div>
+            </div>
+            <div class="xl:col-span-2">
+              <label class="block text-[11px] text-light-on-surface-variant mb-0.5">وقت الانصراف</label>
+              <div class="flex gap-1">
+                <input type="time" name="checkOut" value="${esc(log.checkOut||'')}" class="flex-1 min-w-0 rounded-full border-light-outline px-2.5 py-1.5 text-label-sm">
+                <button type="button" onclick="attQuickCheckOut(${pl.id})" title="تسجيل انصراف الآن" class="no-print shrink-0 rounded-full bg-stadium-dark text-white px-2.5 py-1 text-[11px] font-headline">انصراف</button>
+              </div>
+            </div>
+            <div class="xl:col-span-1 text-center">
+              <div class="text-[11px] text-light-on-surface-variant">المدة</div>
+              <div class="font-headline text-label-sm text-primary">${esc(dur)}</div>
+            </div>
+            <div class="xl:col-span-2 flex flex-col gap-1.5">
+              <input type="text" name="note" value="${esc(log.note||'')}" placeholder="ملاحظة..." class="w-full rounded-full border-light-outline px-3 py-1 text-[12px]">
+              <div class="flex gap-1.5 no-print">
+                <button type="submit" class="flex-1 rounded-full bg-primary text-white py-1 font-headline text-label-sm hover:bg-primary-container">حفظ</button>
+                <button type="button" onclick="openMemberAttendanceSheet(${pl.id})" title="طباعة سجل هذا العضو" class="rounded-full bg-light-surface-container hover:bg-stadium-dark hover:text-white px-2.5 py-1 text-label-sm transition-colors">كشف</button>
+                ${log.status ? `<button type="button" onclick="attDeleteRow(${pl.id})" class="rounded-full bg-light-surface-container hover:bg-error hover:text-white px-2.5 py-1 text-label-sm transition-colors">مسح</button>` : ''}
+              </div>
+            </div>
+          </form>`;
+        }).join('') : '<div class="rounded-lg bg-white border border-light-outline-variant p-10 text-center text-light-on-surface-variant">لا يوجد أعضاء مطابقون للبحث أو التصفية.</div>'}</div>`;
       } else if (tab === 'programs') {
         c.innerHTML = `<form onsubmit="adminAddProgram(event)" class="rounded-lg bg-white border border-light-outline-variant p-6 grid grid-cols-1 md:grid-cols-4 gap-3"><h2 class="md:col-span-4 font-headline text-title-lg">إضافة برنامج تدريبي</h2><input name="title" required placeholder="اسم البرنامج" class="rounded-full border-light-outline px-4 py-2"><input name="age" required placeholder="الفئة العمرية" class="rounded-full border-light-outline px-4 py-2"><input name="price" type="number" required placeholder="السعر" class="rounded-full border-light-outline px-4 py-2"><button type="submit" class="rounded-full bg-primary text-white font-headline">إضافة</button></form>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${state.programs.map(p=>`<form onsubmit="adminSaveProg(event,${p.id})" class="rounded-lg bg-white border border-light-outline-variant p-5 space-y-3"><div class="grid grid-cols-2 gap-2"><input name="title" value="${esc(p.title)}" class="rounded-full border-light-outline px-3 py-1.5 font-headline"><input name="age" value="${esc(p.age)}" class="rounded-full border-light-outline px-3 py-1.5"><input name="price" type="number" value="${p.price}" class="rounded-full border-light-outline px-3 py-1.5"><input name="enrolled" type="number" value="${p.enrolled}" class="rounded-full border-light-outline px-3 py-1.5" placeholder="المسجلون"></div><div class="flex justify-between"><button type="button" onclick="delProg(${p.id})" class="text-error font-label text-label-sm">حذف</button><button type="submit" class="rounded-full bg-primary text-white px-5 py-1.5 font-headline text-label-sm">حفظ</button></div></form>`).join('')}</div>`;
       } else if (tab === 'orders') {
-        c.innerHTML = `<div class="space-y-4">${state.orders.map(o=>`<div class="rounded-lg bg-white border border-light-outline-variant p-5 space-y-3"><div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-light-outline-variant"><div><h3 class="font-headline">#${esc(o.id)} — ${esc(o.customer)}</h3><p class="text-body-sm text-light-on-surface-variant">${esc(o.phone)} • ${esc(o.city)} • ${esc(o.payment)}</p></div><div class="flex items-center gap-2"><span class="font-headline text-primary">${fmtPrice(o.total)}</span><select onchange="setOrderStatus('${esc(o.id)}',this.value)" class="rounded-full border-light-outline px-3 py-1 text-label-sm"><option value="pending" ${o.status==='pending'?'selected':''}>جديد</option><option value="processing" ${o.status==='processing'?'selected':''}>قيد التجهيز</option><option value="shipped" ${o.status==='shipped'?'selected':''}>تم الشحن</option><option value="delivered" ${o.status==='delivered'?'selected':''}>تم التوصيل</option><option value="cancelled" ${o.status==='cancelled'?'selected':''}>ملغي</option></select><button type="button" onclick="window.print()" class="rounded-full bg-light-surface-container px-3 py-1 text-label-sm">طباعة</button><button type="button" onclick="delOrder('${esc(o.id)}')" class="text-error text-label-sm">حذف</button></div></div><div class="text-body-sm text-light-on-surface-variant">${o.items.map(i=>`${esc(i.name)} ×${i.qty} (${fmtPrice(i.price*i.qty)})`).join(' • ')}</div></div>`).join('')}</div>`;
+        c.innerHTML = `<div class="space-y-4">${state.orders.map(o=>`<div class="rounded-lg bg-white border border-light-outline-variant p-5 space-y-3"><div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-light-outline-variant"><div><h3 class="font-headline">#${esc(o.id)} — ${esc(o.customer)}</h3><p class="text-body-sm text-light-on-surface-variant">${esc(o.phone)} • ${esc(o.city)} • ${esc(o.payment)} • ${esc(o.date)}</p></div><div class="flex flex-wrap items-center gap-2"><span class="font-headline text-primary">${fmtPrice(o.total)}</span><select onchange="setOrderStatus('${esc(o.id)}',this.value)" class="rounded-full border-light-outline px-3 py-1 text-label-sm"><option value="pending" ${o.status==='pending'?'selected':''}>جديد</option><option value="processing" ${o.status==='processing'?'selected':''}>قيد التجهيز</option><option value="shipped" ${o.status==='shipped'?'selected':''}>تم الشحن</option><option value="delivered" ${o.status==='delivered'?'selected':''}>تم التوصيل</option><option value="cancelled" ${o.status==='cancelled'?'selected':''}>ملغي</option></select><button type="button" onclick="openOrderInvoice('${esc(o.id)}')" class="inline-flex items-center gap-1 rounded-full bg-primary text-white hover:bg-primary-container px-3.5 py-1.5 font-headline text-label-sm"><span class="material-symbols-outlined text-body-md">receipt_long</span><span>فاتورة الزبون</span></button><button type="button" onclick="delOrder('${esc(o.id)}')" class="text-error text-label-sm px-2 hover:underline">حذف</button></div></div><div class="text-body-sm text-light-on-surface-variant">${o.items.map(i=>`${esc(i.name)} ×${i.qty} (${fmtPrice(i.price*i.qty)})`).join(' • ')}</div></div>`).join('')}</div>`;
       } else if (tab === 'products') {
-        c.innerHTML = `<form onsubmit="adminAddProduct(event)" class="rounded-lg bg-white border border-light-outline-variant p-6 grid grid-cols-1 md:grid-cols-6 gap-3 items-center"><h2 class="md:col-span-6 font-headline text-title-lg">إضافة منتج جديد للمتجر</h2><input name="name" required placeholder="اسم المنتج" class="rounded-full border-light-outline px-4 py-2"><select name="cat" class="rounded-full border-light-outline px-4 py-2"><option value="apparel">ملابس وأطقم</option><option value="gear">معدات تدريب</option></select><input name="price" type="number" required placeholder="السعر" class="rounded-full border-light-outline px-4 py-2"><input name="stock" type="number" value="25" placeholder="المخزون" class="rounded-full border-light-outline px-4 py-2">${fileBtn('صورة المنتج','','imgFile')}<button type="submit" class="rounded-full bg-primary text-white py-2 font-headline">إضافة</button></form>
+        c.innerHTML = `<form onsubmit="adminAddProduct(event)" class="rounded-lg bg-white border border-light-outline-variant p-6 space-y-4">
+          <h2 class="font-headline text-title-lg">إضافة منتج جديد للمتجر</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="text-label-sm font-headline">اسم المنتج<input name="name" required placeholder="مثال: كرة قدم صالات احترافية" class="mt-1 w-full rounded-full border-light-outline px-4 py-2 font-body text-body-sm"></label>
+            <label class="text-label-sm font-headline">التصنيف<select name="cat" class="mt-1 w-full rounded-full border-light-outline px-4 py-2 font-body text-body-sm"><option value="apparel">ملابس وأطقم</option><option value="gear">معدات تدريب</option></select></label>
+            <label class="text-label-sm font-headline">السعر (ر.س)<input name="price" type="number" step="0.01" required placeholder="135" class="mt-1 w-full rounded-full border-light-outline px-4 py-2 font-body text-body-sm"></label>
+            <label class="text-label-sm font-headline">الكمية بالمخزون<input name="stock" type="number" value="25" placeholder="25" class="mt-1 w-full rounded-full border-light-outline px-4 py-2 font-body text-body-sm"></label>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+            <label class="lg:col-span-2 flex items-center gap-4 rounded-xl border-2 border-dashed border-primary/40 bg-light-surface-container-low hover:border-primary hover:bg-primary/5 p-4 cursor-pointer transition-colors">
+              <img id="new-prod-preview" src="site/assets/images/product-ball.png" alt="معاينة الصورة" class="w-16 h-16 rounded-lg object-contain bg-white border border-light-outline-variant p-1 shrink-0">
+              <div class="flex-1 min-w-0">
+                <div class="font-headline text-label-md text-primary flex items-center gap-1.5"><span class="material-symbols-outlined text-title-md">add_photo_alternate</span><span>اضغط هنا لإضافة صورة المنتج من جهازك</span></div>
+                <div id="new-prod-filename" class="text-label-sm text-light-on-surface-variant truncate mt-0.5">JPG • PNG • WEBP — تظهر المعاينة فوراً</div>
+              </div>
+              <input type="file" name="imgFile" accept="image/*" onchange="previewNewProdImg(this)" class="hidden">
+            </label>
+            <div class="flex flex-col gap-2">
+              <input name="desc" placeholder="وصف مختصر للمنتج (اختياري)" class="w-full rounded-full border-light-outline px-4 py-2 text-body-sm">
+              <button type="submit" class="w-full rounded-full bg-primary hover:bg-primary-container text-white py-2.5 font-headline text-label-lg transition-colors">إضافة المنتج مع الصورة</button>
+            </div>
+          </div>
+        </form>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${state.products.map(p=>`<form onsubmit="adminSaveProd(event,${p.id})" class="rounded-lg bg-white border border-light-outline-variant p-4 space-y-2.5"><img src="${esc(p.img)}" class="h-32 mx-auto object-contain"><div class="text-center">${fileBtn('تغيير الصورة من الجهاز',`uploadProdImg(${p.id},this)`)}</div><input name="name" value="${esc(p.name)}" class="w-full rounded-full border-light-outline px-3 py-1.5 font-headline text-body-sm"><div class="grid grid-cols-2 gap-2"><input name="price" type="number" value="${p.price}" class="rounded-full border-light-outline px-3 py-1.5 text-body-sm"><input name="stock" type="number" value="${p.stock}" class="rounded-full border-light-outline px-3 py-1.5 text-body-sm"></div><div class="flex justify-between"><button type="button" onclick="delProd(${p.id})" class="text-error text-label-sm">حذف</button><button type="submit" class="rounded-full bg-primary text-white px-4 py-1 font-headline text-label-sm">حفظ</button></div></form>`).join('')}</div>`;
       } else if (tab === 'media') {
         const slotMeta = [
@@ -1107,12 +1556,242 @@
       };
       r.readAsDataURL(f);
     }
+    function calcDur(inT, outT) {
+      if (!inT || !outT) return '—';
+      const [h1, m1] = String(inT).split(':').map(Number);
+      const [h2, m2] = String(outT).split(':').map(Number);
+      if (isNaN(h1) || isNaN(m1) || isNaN(h2) || isNaN(m2)) return '—';
+      const diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff <= 0) return '—';
+      const hh = Math.floor(diff / 60), mm = diff % 60;
+      return hh > 0 ? `${hh} س ${mm} د` : `${mm} د`;
+    }
+    function upsertAttLog(playerId, patch) {
+      state.attendanceLogs = state.attendanceLogs || [];
+      let log = state.attendanceLogs.find(x => x.playerId === playerId && x.date === attDate);
+      const wasPresent = log && (log.status === 'present' || log.status === 'late');
+      if (!log) {
+        log = { id: Date.now() + Math.floor(Math.random()*999), playerId, date: attDate, status: 'present', checkIn: '', checkOut: '', note: '' };
+        state.attendanceLogs.push(log);
+      }
+      Object.assign(log, patch);
+      const nowPresent = (log.status === 'present' || log.status === 'late');
+      const pl = state.players.find(p => p.id === playerId);
+      if (pl && wasPresent !== nowPresent) {
+        pl.attended = Math.max(0, (Number(pl.attended) || 0) + (nowPresent ? 1 : -1));
+      }
+    }
+    window.setAttDate = (d) => { if (d) { attDate = d; renderAdmin('attendance'); } };
+    window.setAttFilter = (f) => { attFilter = f; renderAdmin('attendance'); };
+    window.setAttSearch = (q) => { attSearch = q; renderAdmin('attendance'); };
+    window.attQuickCheckIn = (playerId) => {
+      upsertAttLog(playerId, { status: 'present', checkIn: nowTimeStr() });
+      save(); renderAdmin('attendance');
+      toast('تم تسجيل حضور العضو الآن!');
+    };
+    window.attQuickCheckOut = (playerId) => {
+      const existing = (state.attendanceLogs || []).find(x => x.playerId === playerId && x.date === attDate);
+      upsertAttLog(playerId, {
+        status: existing?.status || 'present',
+        checkIn: existing?.checkIn || nowTimeStr(),
+        checkOut: nowTimeStr()
+      });
+      save(); renderAdmin('attendance');
+      toast('تم تسجيل انصراف العضو بنجاح!');
+    };
+    window.attSaveRow = (e, playerId) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const st = String(fd.get('status') || '');
+      if (!st) { window.attDeleteRow(playerId); return; }
+      upsertAttLog(playerId, {
+        status: st,
+        checkIn: String(fd.get('checkIn') || ''),
+        checkOut: String(fd.get('checkOut') || ''),
+        note: String(fd.get('note') || '').trim()
+      });
+      save(); renderAdmin('attendance');
+      toast('تم حفظ سجل الحضور والانصراف!');
+    };
+    window.attDeleteRow = (playerId) => {
+      const idx = (state.attendanceLogs || []).findIndex(x => x.playerId === playerId && x.date === attDate);
+      if (idx >= 0) {
+        const log = state.attendanceLogs[idx];
+        const wasP = log.status === 'present' || log.status === 'late';
+        state.attendanceLogs.splice(idx, 1);
+        const pl = state.players.find(p => p.id === playerId);
+        if (pl && wasP) pl.attended = Math.max(0, (Number(pl.attended) || 0) - 1);
+      }
+      save(); renderAdmin('attendance');
+      toast('تم مسح السجل');
+    };
+    const ATT_ST_META = {
+      present: ['حاضر', '#15803D'],
+      late: ['متأخر', '#7D293C'],
+      absent: ['غائب', '#BA1A1A'],
+      excused: ['بعذر', '#5B0E24'],
+      '': ['لم يُسجّل', '#5A5558']
+    };
+    window.openDailyAttendanceSheet = () => {
+      const logs = (state.attendanceLogs || []).filter(x => x.date === attDate);
+      const byPlayer = Object.fromEntries(logs.map(x => [x.playerId, x]));
+      const totalM = state.players.length;
+      const presentC = logs.filter(x => x.status === 'present' || x.status === 'late').length;
+      const insideC = logs.filter(x => (x.status === 'present' || x.status === 'late') && x.checkIn && !x.checkOut).length;
+      const absentC = logs.filter(x => x.status === 'absent' || x.status === 'excused').length;
+      const pct = totalM > 0 ? Math.round((presentC / totalM) * 100) : 0;
+      const rows = state.players.map((pl, idx) => {
+        const l = byPlayer[pl.id] || { status: '', checkIn: '', checkOut: '', note: '' };
+        const sm = ATT_ST_META[l.status] || ATT_ST_META[''];
+        const outTxt = l.checkOut || (l.checkIn && (l.status==='present'||l.status==='late') ? 'متواجد الآن' : '—');
+        return `<tr style="border-bottom:1px solid #E5E5E7;">
+          <td style="padding:11px 8px;text-align:center;color:#5A5558;font-family:'IBM Plex Mono',monospace;">${idx + 1}</td>
+          <td style="padding:11px 8px;font-weight:700;color:#111113;">${esc(pl.name)}</td>
+          <td style="padding:11px 8px;color:#5A5558;font-size:12px;">${esc(pl.program)}</td>
+          <td style="padding:11px 8px;text-align:center;"><span style="display:inline-block;padding:3px 11px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${sm[1]};">${sm[0]}</span></td>
+          <td style="padding:11px 8px;text-align:center;font-family:'IBM Plex Mono',monospace;" dir="ltr">${esc(l.checkIn || '—')}</td>
+          <td style="padding:11px 8px;text-align:center;font-family:'IBM Plex Mono',monospace;" dir="ltr">${esc(outTxt)}</td>
+          <td style="padding:11px 8px;text-align:center;font-weight:700;color:#5B0E24;">${esc(calcDur(l.checkIn, l.checkOut))}</td>
+          <td style="padding:11px 8px;color:#5A5558;font-size:12px;">${esc(l.note || '—')}</td>
+        </tr>`;
+      }).join('');
+      const sheetNo = 'ATT-' + String(attDate).replace(/-/g, '');
+      const html = `<div dir="rtl" style="font-family:'Tajawal',sans-serif;color:#111113;max-width:740px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:20px;border-bottom:3px solid #5B0E24;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:62px;height:68px;flex-shrink:0;">${LOGO_SVG}</div>
+            <div>
+              <div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#5B0E24;">${esc(state.settings.siteName)}</div>
+              <div style="font-size:12px;color:#5A5558;margin-top:2px;">${esc(state.settings.phone)} • ${esc(state.settings.email)}</div>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-family:'Cairo',sans-serif;font-size:19px;font-weight:800;color:#111113;">كشف الحضور والانصراف اليومي</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#5B0E24;font-weight:700;">#${esc(sheetNo)}</div>
+            <div style="font-size:12px;color:#5A5558;margin-top:2px;">التاريخ: ${esc(attDate)}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0;">
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:11px;color:#5A5558;font-weight:700;">إجمالي الأعضاء</div><div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#111113;">${totalM}</div></div>
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:11px;color:#5A5558;font-weight:700;">الحاضرون</div><div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#15803D;">${presentC}</div></div>
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:11px;color:#5A5558;font-weight:700;">متواجدون الآن</div><div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#5B0E24;">${insideC}</div></div>
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:10px;padding:12px;text-align:center;"><div style="font-size:11px;color:#5A5558;font-weight:700;">غياب / بعذر</div><div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#BA1A1A;">${absentC}</div></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;">
+          <thead>
+            <tr style="background:#0E0E10;color:#fff;font-family:'Cairo',sans-serif;">
+              <th style="padding:10px 8px;text-align:center;width:36px;">#</th>
+              <th style="padding:10px 8px;text-align:right;">اسم العضو</th>
+              <th style="padding:10px 8px;text-align:right;">البرنامج</th>
+              <th style="padding:10px 8px;text-align:center;width:82px;">الحالة</th>
+              <th style="padding:10px 8px;text-align:center;width:72px;">الحضور</th>
+              <th style="padding:10px 8px;text-align:center;width:86px;">الانصراف</th>
+              <th style="padding:10px 8px;text-align:center;width:74px;">المدة</th>
+              <th style="padding:10px 8px;text-align:right;">ملاحظة</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;flex-wrap:wrap;">
+          <div style="font-size:13px;color:#5A5558;">توقيع المشرف المسؤول: <span style="display:inline-block;width:180px;border-bottom:1.5px solid #111113;margin-right:8px;"></span></div>
+          <div style="min-width:240px;background:#5B0E24;color:#fff;border-radius:12px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+            <span style="font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;">نسبة الحضور اليوم</span>
+            <span style="font-family:'Cairo',sans-serif;font-weight:800;font-size:22px;">${pct}%</span>
+          </div>
+        </div>
+        <div style="margin-top:24px;padding-top:12px;border-top:1px dashed #D4D4D8;text-align:center;font-size:12px;color:#5A5558;">
+          كشف رسمي صادر من <strong>${esc(state.settings.siteName)}</strong> — جميع الحقوق محفوظة.
+        </div>
+      </div>`;
+      showInvoiceModal(html);
+    };
+    window.openMemberAttendanceSheet = (playerId) => {
+      const pl = state.players.find(x => x.id === playerId);
+      if (!pl) return;
+      const logs = (state.attendanceLogs || []).filter(x => x.playerId === playerId).sort((a, b) => b.date.localeCompare(a.date));
+      const presentC = logs.filter(x => x.status === 'present' || x.status === 'late').length;
+      const absentC = logs.filter(x => x.status === 'absent' || x.status === 'excused').length;
+      const rows = logs.length ? logs.map((l, idx) => {
+        const sm = ATT_ST_META[l.status] || ATT_ST_META[''];
+        const outTxt = l.checkOut || (l.checkIn && (l.status==='present'||l.status==='late') ? 'متواجد الآن' : '—');
+        return `<tr style="border-bottom:1px solid #E5E5E7;">
+          <td style="padding:11px 8px;text-align:center;color:#5A5558;font-family:'IBM Plex Mono',monospace;">${idx + 1}</td>
+          <td style="padding:11px 8px;font-family:'IBM Plex Mono',monospace;">${esc(l.date)}</td>
+          <td style="padding:11px 8px;text-align:center;"><span style="display:inline-block;padding:3px 11px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:${sm[1]};">${sm[0]}</span></td>
+          <td style="padding:11px 8px;text-align:center;font-family:'IBM Plex Mono',monospace;" dir="ltr">${esc(l.checkIn || '—')}</td>
+          <td style="padding:11px 8px;text-align:center;font-family:'IBM Plex Mono',monospace;" dir="ltr">${esc(outTxt)}</td>
+          <td style="padding:11px 8px;text-align:center;font-weight:700;color:#5B0E24;">${esc(calcDur(l.checkIn, l.checkOut))}</td>
+          <td style="padding:11px 8px;color:#5A5558;font-size:12px;">${esc(l.note || '—')}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="7" style="padding:20px;text-align:center;color:#5A5558;">لا توجد سجلات حضور مسجلة لهذا العضو بعد.</td></tr>';
+      const html = `<div dir="rtl" style="font-family:'Tajawal',sans-serif;color:#111113;max-width:740px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:20px;border-bottom:3px solid #5B0E24;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:62px;height:68px;flex-shrink:0;">${LOGO_SVG}</div>
+            <div>
+              <div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#5B0E24;">${esc(state.settings.siteName)}</div>
+              <div style="font-size:12px;color:#5A5558;margin-top:2px;">${esc(state.settings.phone)} • ${esc(state.settings.email)}</div>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-family:'Cairo',sans-serif;font-size:19px;font-weight:800;color:#111113;">كشف حضور وانصراف عضو</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#5B0E24;font-weight:700;">#MEM-${pl.id}</div>
+            <div style="font-size:12px;color:#5A5558;margin-top:2px;">تاريخ الإصدار: ${esc(todayIso())}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0;">
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:12px;padding:14px;">
+            <div style="font-size:11px;font-weight:700;color:#5A5558;margin-bottom:6px;">بيانات العضو</div>
+            <div style="font-family:'Cairo',sans-serif;font-size:16px;font-weight:800;">${esc(pl.name)}</div>
+            <div style="font-size:13px;color:#5A5558;margin-top:2px;">${esc(pl.program)} • ${esc(pl.branch)}</div>
+            ${pl.phone ? `<div style="font-size:12px;color:#333;margin-top:2px;" dir="ltr">${esc(pl.phone)}</div>` : ''}
+          </div>
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:12px;padding:14px;display:flex;justify-content:space-around;align-items:center;text-align:center;">
+            <div><div style="font-size:11px;color:#5A5558;font-weight:700;">أيام الحضور</div><div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#15803D;">${presentC}</div></div>
+            <div><div style="font-size:11px;color:#5A5558;font-weight:700;">غياب / بعذر</div><div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#BA1A1A;">${absentC}</div></div>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;">
+          <thead>
+            <tr style="background:#0E0E10;color:#fff;font-family:'Cairo',sans-serif;">
+              <th style="padding:10px 8px;text-align:center;width:36px;">#</th>
+              <th style="padding:10px 8px;text-align:right;">التاريخ</th>
+              <th style="padding:10px 8px;text-align:center;width:82px;">الحالة</th>
+              <th style="padding:10px 8px;text-align:center;width:72px;">الحضور</th>
+              <th style="padding:10px 8px;text-align:center;width:86px;">الانصراف</th>
+              <th style="padding:10px 8px;text-align:center;width:74px;">المدة</th>
+              <th style="padding:10px 8px;text-align:right;">ملاحظة</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <div style="min-width:240px;background:#5B0E24;color:#fff;border-radius:12px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+            <span style="font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;">إجمالي الحضور التراكمي</span>
+            <span style="font-family:'Cairo',sans-serif;font-weight:800;font-size:20px;">${pl.attended} / ${pl.total}</span>
+          </div>
+        </div>
+        <div style="margin-top:24px;padding-top:12px;border-top:1px dashed #D4D4D8;text-align:center;font-size:12px;color:#5A5558;">
+          هذا الكشف خاص بالعضو الموضح أعلاه — صادر من <strong>${esc(state.settings.siteName)}</strong>.
+        </div>
+      </div>`;
+      showInvoiceModal(html);
+    };
+    window.attBulkPresent = () => {
+      const t = nowTimeStr();
+      state.players.forEach(pl => {
+        const ex = (state.attendanceLogs || []).find(x => x.playerId === pl.id && x.date === attDate);
+        if (!ex) upsertAttLog(pl.id, { status: 'present', checkIn: t, checkOut: '', note: '' });
+      });
+      save(); renderAdmin('attendance');
+      toast('تم تحضير جميع الأعضاء غير المسجّلين!');
+    };
     window.adminAddPlayer = e => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const n = fd.get('name');
       const finish = (avatar) => {
-        state.players.unshift({ id:Date.now(), name:n, email:fd.get('email'), phone:fd.get('phone'), init:n[0], avatar: avatar || null, program:fd.get('program'), branch:state.branches[0].name, status:'active', renewal:'2027-02-01', attended:0, total:24, rating:8.0, delta:'جديد', nextTime:'السبت 4:00 م', nextVenue:'ملعب النرجس', skills:{control:75,passing:75,speed:75,tactics:75}, coachNote:'مرحباً بك في أكاديمية القرينتا!', sessions:[], invoices:[] });
+        state.players.unshift({ id:Date.now(), name:n, email:fd.get('email'), phone:fd.get('phone'), init:n[0], avatar: avatar || null, program:fd.get('program'), branch:state.branches[0].name, status:'active', renewal:'2027-02-01', attended:0, total:24, rating:8.0, delta:'جديد', nextTime:'السبت 4:00 م', nextVenue:'مجمع القرينتا — جدة', skills:{control:75,passing:75,speed:75,tactics:75}, coachNote:'مرحباً بك في أكاديمية القرينتا!', sessions:[], invoices:[] });
         save(); renderAdmin('players'); toast('تمت إضافة اللاعب مع صورته!');
       };
       if (e.target.avatarFile?.files?.length) readImgFile(e.target.avatarFile, finish); else finish(null);
@@ -1123,11 +1802,21 @@
     window.adminAddPlayerSession = (e, id) => { e.preventDefault(); const fd=new FormData(e.target); const p=state.players.find(x=>x.id===id); if(p){p.sessions.unshift({id:Date.now(), title:fd.get('title'), meta:fd.get('meta'), status:'pending'}); save(); toast('تمت إضافة الحصة لجدول اللاعب!');} };
     window.adminAddPlayerInvoice = (e, id) => { e.preventDefault(); const fd=new FormData(e.target); const p=state.players.find(x=>x.id===id); if(p){p.invoices.unshift({id:'#INV-'+Math.floor(1000+Math.random()*8999), title:fd.get('title'), date:'21 ديسمبر 2026', amount:Number(fd.get('amount'))||0, status:'pending'}); save(); toast('تم إصدار الفاتورة وحفظها في حساب اللاعب!');} };
     window.adminSavePlayer = (e,id) => { e.preventDefault(); const fd=new FormData(e.target); const p=state.players.find(x=>x.id===id); if(!p)return; p.name=fd.get('name')||p.name; p.init=p.name[0]; p.phone=fd.get('phone')||p.phone; p.program=fd.get('program')||p.program; p.branch=fd.get('branch')||p.branch; p.renewal=fd.get('renewal')||p.renewal; p.status=fd.get('status'); p.rating=Number(fd.get('rating')); p.attended=Number(fd.get('attended')); p.skills={control:Number(fd.get('control')),passing:Number(fd.get('passing')),speed:Number(fd.get('speed')),tactics:Number(fd.get('tactics'))}; p.coachNote=fd.get('coachNote'); save(); renderAdmin('players'); toast('تم حفظ بيانات وتقييم اللاعب!'); };
+    window.previewNewProdImg = (input) => {
+      const f = input?.files?.[0];
+      const lbl = document.getElementById('new-prod-filename');
+      const img = document.getElementById('new-prod-preview');
+      if (!f) return;
+      if (lbl) lbl.textContent = 'تم اختيار الصورة: ' + f.name;
+      const r = new FileReader();
+      r.onload = () => { if (img && r.result) img.src = r.result; };
+      r.readAsDataURL(f);
+    };
     window.adminAddProduct = e => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const finish = (img) => {
-        state.products.unshift({ id:Date.now(), name:fd.get('name'), cat:fd.get('cat'), price:Number(fd.get('price')), discount:0, stock:Number(fd.get('stock')), img: img||'site/assets/images/product-ball.png', desc:'منتج رسمي من متجر أكاديمية القرينتا.' });
+        state.products.unshift({ id:Date.now(), name:fd.get('name'), cat:fd.get('cat'), price:Number(fd.get('price')), discount:0, stock:Number(fd.get('stock')), img: img||'site/assets/images/product-ball.png', desc:String(fd.get('desc')||'').trim()||'منتج رسمي من متجر أكاديمية القرينتا.' });
         save(); renderAdmin('products'); toast('تمت إضافة المنتج مع صورته للمتجر!');
       };
       if (e.target.imgFile?.files?.length) readImgFile(e.target.imgFile, finish); else finish(null);
@@ -1145,6 +1834,146 @@
     window.adminAddProgram = e => { e.preventDefault(); const fd=new FormData(e.target); state.programs.push({ id:Date.now(), title:fd.get('title'), age:fd.get('age'), price:Number(fd.get('price')), period:'شهرياً', capacity:100, enrolled:0, featured:true, features:['حصتان أسبوعياً','مدرب معتمد','تقييم دوري'] }); save(); renderAdmin('programs'); toast('تمت إضافة البرنامج للموقع!'); };
     window.adminSaveProg = (e,id) => { e.preventDefault(); const fd=new FormData(e.target); const p=state.programs.find(x=>x.id===id); if(!p)return; p.title=fd.get('title'); p.age=fd.get('age'); p.price=Number(fd.get('price')); p.enrolled=Number(fd.get('enrolled')); save(); renderAdmin('programs'); toast('تم تحديث البرنامج!'); };
     window.delProg = id => { state.programs=state.programs.filter(x=>x.id!==id); save(); renderAdmin('programs'); toast('تم حذف البرنامج'); };
+    function buildInvoiceHtml({ invNo, typeLabel, date, statusLabel, statusColor, customerName, customerPhone, customerCity, paymentLabel, items, total, notes }) {
+      const rows = items.map((it, idx) => `<tr style="border-bottom:1px solid #E5E5E7;">
+        <td style="padding:12px 10px;text-align:center;color:#5A5558;font-family:'IBM Plex Mono',monospace;">${idx + 1}</td>
+        <td style="padding:12px 10px;font-weight:700;color:#111113;">${esc(it.name)}</td>
+        <td style="padding:12px 10px;text-align:center;color:#111113;">${Number(it.qty) || 1}</td>
+        <td style="padding:12px 10px;text-align:left;color:#5A5558;">${fmtPrice(it.price)}</td>
+        <td style="padding:12px 10px;text-align:left;font-weight:700;color:#5B0E24;">${fmtPrice((Number(it.price)||0) * (Number(it.qty)||1))}</td>
+      </tr>`).join('');
+      return `<div dir="rtl" style="font-family:'Tajawal',sans-serif;color:#111113;max-width:740px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:20px;border-bottom:3px solid #5B0E24;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:62px;height:68px;flex-shrink:0;">${LOGO_SVG}</div>
+            <div>
+              <div style="font-family:'Cairo',sans-serif;font-size:22px;font-weight:800;color:#5B0E24;">${esc(state.settings.siteName)}</div>
+              <div style="font-size:12px;color:#5A5558;margin-top:2px;">${esc(state.settings.phone)} • ${esc(state.settings.email)}</div>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-family:'Cairo',sans-serif;font-size:20px;font-weight:800;color:#111113;">${esc(typeLabel)}</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:#5B0E24;font-weight:700;">#${esc(invNo)}</div>
+            <div style="font-size:12px;color:#5A5558;margin-top:2px;">التاريخ: ${esc(date)}</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0;">
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:12px;padding:14px;">
+            <div style="font-size:11px;font-weight:700;color:#5A5558;margin-bottom:6px;">بيانات العميل</div>
+            <div style="font-family:'Cairo',sans-serif;font-size:16px;font-weight:800;color:#111113;">${esc(customerName)}</div>
+            ${customerPhone ? `<div style="font-size:13px;color:#333;margin-top:4px;" dir="ltr">${esc(customerPhone)}</div>` : ''}
+            ${customerCity ? `<div style="font-size:13px;color:#5A5558;margin-top:2px;">المدينة: ${esc(customerCity)}</div>` : ''}
+          </div>
+          <div style="background:#F5F5F7;border:1px solid #E5E5E7;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#5A5558;margin-bottom:6px;">تفاصيل الدفع والحالة</div>
+              <div style="font-size:13px;color:#111113;">طريقة الدفع: <strong>${esc(paymentLabel || '—')}</strong></div>
+            </div>
+            <div style="margin-top:8px;">
+              <span style="display:inline-block;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:${esc(statusColor)};">${esc(statusLabel)}</span>
+            </div>
+          </div>
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;">
+          <thead>
+            <tr style="background:#0E0E10;color:#fff;font-family:'Cairo',sans-serif;">
+              <th style="padding:11px 10px;text-align:center;width:44px;">#</th>
+              <th style="padding:11px 10px;text-align:right;">البيان / المنتج</th>
+              <th style="padding:11px 10px;text-align:center;width:72px;">الكمية</th>
+              <th style="padding:11px 10px;text-align:left;width:110px;">سعر الوحدة</th>
+              <th style="padding:11px 10px;text-align:left;width:110px;">الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <div style="min-width:250px;background:#5B0E24;color:#fff;border-radius:12px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+            <span style="font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;">الإجمالي النهائي</span>
+            <span style="font-family:'Cairo',sans-serif;font-weight:800;font-size:22px;">${fmtPrice(total)}</span>
+          </div>
+        </div>
+
+        ${notes ? `<div style="margin-top:16px;padding:12px 14px;border-radius:10px;background:#F5F5F7;font-size:13px;color:#333;"><strong>ملاحظات:</strong> ${esc(notes)}</div>` : ''}
+
+        <div style="margin-top:28px;padding-top:14px;border-top:1px dashed #D4D4D8;text-align:center;font-size:12px;color:#5A5558;">
+          شكراً لاختياركم <strong>${esc(state.settings.siteName)}</strong> — هذه الفاتورة خاصة بالعميل الموضح أعلاه فقط.
+        </div>
+      </div>`;
+    }
+    function showInvoiceModal(html) {
+      document.getElementById('invoice-modal-body').innerHTML = html;
+      document.getElementById('invoice-print-sheet').innerHTML = html;
+      document.getElementById('invoice-modal').hidden = false;
+    }
+    window.closeInvoiceModal = () => {
+      document.getElementById('invoice-modal').hidden = true;
+    };
+    window.printSingleInvoice = () => {
+      document.body.classList.add('printing-invoice');
+      const cleanup = () => { document.body.classList.remove('printing-invoice'); window.removeEventListener('afterprint', cleanup); };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => { window.print(); }, 60);
+    };
+    window.addEventListener('beforeprint', () => {
+      const m = document.getElementById('invoice-modal');
+      if (m && !m.hidden) document.body.classList.add('printing-invoice');
+    });
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('printing-invoice');
+    });
+    window.openOrderInvoice = (orderId) => {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) { toast('لم يتم العثور على الفاتورة', 'err'); return; }
+      const stMap = {
+        pending: ['جديد / بانتظار التجهيز', '#7D293C'],
+        processing: ['قيد التجهيز', '#7D293C'],
+        shipped: ['تم الشحن', '#0E0E10'],
+        delivered: ['تم التوصيل', '#15803D'],
+        cancelled: ['ملغي', '#BA1A1A']
+      };
+      const st = stMap[o.status] || stMap.pending;
+      const html = buildInvoiceHtml({
+        invNo: o.id,
+        typeLabel: 'فاتورة طلب متجر',
+        date: o.date || '',
+        statusLabel: st[0],
+        statusColor: st[1],
+        customerName: o.customer,
+        customerPhone: o.phone || '',
+        customerCity: o.city || '',
+        paymentLabel: o.payment || 'عند الاستلام',
+        items: o.items || [],
+        total: o.total || 0,
+        notes: o.notes || ''
+      });
+      showInvoiceModal(html);
+    };
+    window.openPlayerInvoice = (invId) => {
+      const p = state.players[0];
+      const inv = p && p.invoices ? p.invoices.find(x => x.id === invId) : null;
+      if (!inv) { toast('لم يتم العثور على الفاتورة', 'err'); return; }
+      const cleanNo = String(inv.id).replace(/^#/, '');
+      const stMap = { paid: ['مدفوع', '#15803D'], delivered: ['تم التوصيل', '#15803D'], pending: ['قيد المراجعة', '#7D293C'], cancelled: ['ملغي', '#BA1A1A'] };
+      const st = stMap[inv.status] || stMap.pending;
+      const html = buildInvoiceHtml({
+        invNo: cleanNo,
+        typeLabel: 'فاتورة اشتراك / خدمة',
+        date: inv.date || '',
+        statusLabel: st[0],
+        statusColor: st[1],
+        customerName: p.name,
+        customerPhone: p.phone || '',
+        customerCity: p.branch || '',
+        paymentLabel: 'دفع إلكتروني / تحويل',
+        items: [{ name: inv.title, qty: 1, price: inv.amount }],
+        total: inv.amount || 0,
+        notes: ''
+      });
+      showInvoiceModal(html);
+    };
     window.setOrderStatus = (id,status) => { const o=state.orders.find(x=>x.id===id); if(o) o.status=status; save(); toast('تم تحديث حالة الطلب (تظهر في بوابة اللاعب!)'); };
     window.delOrder = id => { state.orders=state.orders.filter(x=>x.id!==id); save(); renderAdmin('orders'); toast('تم حذف الطلب'); };
     window.adminSaveProd = (e,id) => { e.preventDefault(); const fd=new FormData(e.target); const p=state.products.find(x=>x.id===id); if(!p)return; p.name=fd.get('name'); p.price=Number(fd.get('price')); p.stock=Number(fd.get('stock')); save(); renderAdmin('products'); toast('تم تحديث المنتج!'); };
@@ -1266,6 +2095,26 @@
     };
     window.resetDemo = () => { const keptAuth = state.adminAuth || { ...DEFAULT_ADMIN_AUTH }; localStorage.removeItem(STORE_KEY); state = defaultState(); state.adminAuth = keptAuth; save(); renderAdmin('settings'); toast('تمت استعادة البيانات الافتراضية'); };
 
+    function updateImageParallax() {
+      const vh = window.innerHeight || 800;
+      document.querySelectorAll('.bg-scroll-glide').forEach(el => {
+        const host = el.parentElement || el;
+        const r = host.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) return;
+        const progress = ((r.top + r.height * 0.5) - vh * 0.5) / vh;
+        const shift = Math.max(-42, Math.min(42, -progress * 38));
+        el.style.setProperty('--px-y', shift.toFixed(1) + 'px');
+      });
+      document.querySelectorAll('.img-parallax-card').forEach(el => {
+        const host = el.parentElement || el;
+        const r = host.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) return;
+        const progress = ((r.top + r.height * 0.5) - vh * 0.5) / vh;
+        const shift = Math.max(-18, Math.min(18, -progress * 16));
+        el.style.setProperty('--px-y', shift.toFixed(1) + 'px');
+      });
+    }
+
     function initMotion() {
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced || !('IntersectionObserver' in window)) return;
@@ -1277,10 +2126,22 @@
           el.style.transitionDelay = ((i % 4) * 65) + 'ms';
         }
       });
+      document.querySelectorAll('#public-content section img').forEach(img => {
+        if (img.id === 'hero-img') return;
+        if (img.classList.contains('absolute') && img.classList.contains('object-cover')) {
+          img.classList.add('bg-scroll-glide');
+          return;
+        }
+        if (img.parentElement && !img.parentElement.classList.contains('img-hover-shine') && img.parentElement.tagName === 'DIV') {
+          img.parentElement.classList.add('img-hover-shine');
+        }
+        img.classList.add('img-reveal', 'img-parallax-card');
+      });
       const io = new IntersectionObserver(entries => {
         entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
       }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
-      document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+      document.querySelectorAll('[data-reveal], #public-content img.img-reveal').forEach(el => io.observe(el));
+      updateImageParallax();
 
       // Smooth count-up animation for all [data-count] numbers
       const cIo = new IntersectionObserver(entries => {
@@ -1309,6 +2170,7 @@
       document.querySelectorAll('[data-count]').forEach(el => cIo.observe(el));
     }
 
+    let scrollTick = false;
     function onScroll() {
       const y = window.scrollY || 0;
       const docH = document.documentElement.scrollHeight - window.innerHeight;
@@ -1316,8 +2178,15 @@
       if (bar && docH > 0) bar.style.width = Math.min(100, Math.max(0, (y / docH) * 100)) + '%';
       document.querySelector('.site-header-sticky')?.classList.toggle('is-scrolled', y > 40);
       document.getElementById('back-to-top')?.classList.toggle('show', y > 380);
-      const heroImg = document.getElementById('hero-img');
-      if (heroImg && y < 900) heroImg.style.transform = `translate3d(0,${(y * 0.14).toFixed(1)}px,0)`;
+      if (!scrollTick) {
+        scrollTick = true;
+        requestAnimationFrame(() => {
+          const heroImg = document.getElementById('hero-img');
+          if (heroImg && y < 1000) heroImg.style.transform = `scale(1.06) translate3d(0,${(y * 0.16).toFixed(1)}px,0)`;
+          updateImageParallax();
+          scrollTick = false;
+        });
+      }
     }
     window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -1332,17 +2201,17 @@
         porEl.classList.add('hidden');
         if (isAdminAuthed()) {
           loginEl?.classList.add('hidden');
-          admEl.classList.remove('hidden');
+          if(admEl)admEl.classList.remove('hidden');
           renderAdmin(sub || 'overview');
         } else {
-          admEl.classList.add('hidden');
+          if(admEl)admEl.classList.add('hidden');
           loginEl?.classList.remove('hidden');
           document.getElementById('admin-login-error')?.classList.add('hidden');
           setTimeout(() => document.getElementById('adm-login-id')?.focus(), 80);
         }
       } else {
         loginEl?.classList.add('hidden');
-        admEl.classList.add('hidden');
+        if(admEl)admEl.classList.add('hidden');
         pubEl.style.display = (mode==='portal') ? 'none' : 'block';
         porEl.classList.toggle('hidden', mode !== 'portal');
         if (mode === 'portal') renderPortal(sub || 'profile');
@@ -1362,19 +2231,23 @@
     window.setTrialFilter = (f) => { trialFilter = f; renderAdmin('trials'); };
     window.setStoryFilter = (f) => { storyFilter = f; renderPublic('stories'); if (window.lucide) window.lucide.createIcons(); };
 
-    document.querySelectorAll('[data-logo]').forEach(el => el.innerHTML = LOGO_SVG);
     syncChrome();
     const initialHash = (window.location.hash || '').replace('#', '');
-    if (initialHash === 'manage-algrenta') nav('admin', 'overview');
-    else if (initialHash === 'portal') nav('portal', 'profile');
+    if (initialHash === 'shop') nav('shop');
+    else if (initialHash === 'portal') window.location.href = 'portal.html';
     else nav('home');
     window.addEventListener('hashchange', () => {
       const h = (window.location.hash || '').replace('#', '');
-      if (h === 'manage-algrenta') nav('admin', 'overview');
-      else if (h === 'portal') nav('portal', 'profile');
+      if (h === 'shop') nav('shop');
+      else if (h === 'portal') window.location.href = 'portal.html';
     });
     setInterval(() => { if (currentMode === 'home') setSlide(activeSlide + 1); }, 6500);
   })();
   </script>
+  <script>
+    window.ALGRENTA_PWA_ICON = 'site/assets/icons/icon-192.png';
+    window.ALGRENTA_PWA_SW = 'sw.js';
+  </script>
+  <script src="site/assets/js/pwa.js" defer></script>
 </body>
 </html>

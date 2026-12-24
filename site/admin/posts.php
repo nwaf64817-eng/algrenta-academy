@@ -11,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verify_csrf()) {
         $author = trim((string)($_POST['author_name'] ?? 'إدارة الأكاديمية'));
         $pubDate = trim((string)($_POST['published_at'] ?? date('Y-m-d')));
         $excerpt = trim((string)($_POST['excerpt'] ?? ''));
-        $content = trim((string)($_POST['content'] ?? ''));
+        $content = sanitize_rich_html(trim((string)($_POST['content'] ?? '')));
         $featured = isset($_POST['is_featured']) ? 1 : 0;
 
         $uploaded = null;

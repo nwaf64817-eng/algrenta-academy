@@ -6,9 +6,15 @@ $editableKeys = [
     'site_name' => 'اسم الأكاديمية الكامل',
     'site_short_name' => 'الاسم المختصر',
     'phone' => 'رقم الهاتف',
+    'whatsapp' => 'رقم الواتساب (بدون +، مثال: 966501234567)',
     'email' => 'البريد الإلكتروني الرسمي',
-    'address' => 'العنوان',
-    'branches_summary' => 'ملخص الفروع',
+    'address' => 'العنوان النصي للموقع',
+    'branches_summary' => 'ملخص الفرع / الفروع',
+    'instagram' => 'رابط إنستغرام (https://instagram.com/...)',
+    'twitter' => 'رابط إكس / تويتر (https://x.com/...)',
+    'tiktok' => 'رابط تيك توك (https://tiktok.com/@...)',
+    'snapchat' => 'رابط سناب شات (https://snapchat.com/add/...)',
+    'youtube' => 'رابط يوتيوب (https://youtube.com/...)',
     'currency' => 'العملة (مثال: ر.س)',
     'stat_players' => 'إحصائية عدد اللاعبين',
     'stat_coaches' => 'إحصائية عدد المدربين',
@@ -48,8 +54,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verify_csrf()) {
                 $val = trim((string)$_POST[$key]);
                 if ($key === 'map_embed_url' && $val !== '') {
                     $val = safe_map_embed_url($val);
-                } elseif ($key === 'map_share_url' && $val !== '' && !str_starts_with($val, 'https://')) {
-                    $val = 'https://share.google/7cgsrtng9QThzbzFa';
+                } elseif (in_array($key, ['map_share_url', 'instagram', 'twitter', 'tiktok', 'snapchat', 'youtube'], true) && $val !== '' && $val !== '#') {
+                    if (!str_starts_with($val, 'https://') && !str_starts_with($val, 'http://')) {
+                        $val = 'https://' . ltrim($val, '/');
+                    }
+                    if (preg_match('/^(javascript|data|vbscript):/i', $val)) {
+                        $val = '';
+                    }
+                } elseif ($key === 'whatsapp') {
+                    $val = preg_replace('/[^\d+]/', '', $val) ?? '';
                 }
                 $upsert->execute([$key, $val]);
             }

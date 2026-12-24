@@ -39,6 +39,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if ($check->fetch()) {
                 $error = 'هذا البريد الإلكتروني مسجل مسبقاً.';
             } else {
+                // Validate optional foreign keys so tampered IDs cannot trigger a 500 error
+                if ($form['program_id'] !== null) {
+                    $chkP = db()->prepare('SELECT id FROM programs WHERE id = ? LIMIT 1');
+                    $chkP->execute([$form['program_id']]);
+                    if (!$chkP->fetchColumn()) {
+                        $form['program_id'] = null;
+                    }
+                }
+                if ($form['branch_id'] !== null) {
+                    $chkB = db()->prepare('SELECT id FROM branches WHERE id = ? LIMIT 1');
+                    $chkB->execute([$form['branch_id']]);
+                    if (!$chkB->fetchColumn()) {
+                        $form['branch_id'] = null;
+                    }
+                }
                 $pdo = db();
                 $pdo->beginTransaction();
                 try {

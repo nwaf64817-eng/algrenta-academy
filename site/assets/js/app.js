@@ -128,7 +128,14 @@
     if (!heroSlidesData.length || !heroDots.length) return;
     activeSlide = (idx + heroSlidesData.length) % heroSlidesData.length;
     var s = heroSlidesData[activeSlide];
-    if (heroImg && s.image) heroImg.src = s.image;
+    if (heroImg && s.image) {
+      heroImg.classList.add('hero-swapping');
+      setTimeout(function () {
+        heroImg.src = s.image;
+        heroImg.onload = function () { heroImg.classList.remove('hero-swapping'); };
+        setTimeout(function () { heroImg.classList.remove('hero-swapping'); }, 220);
+      }, 170);
+    }
     if (heroBadge && s.badge_text) heroBadge.textContent = s.badge_text;
     if (heroTitle && s.title) heroTitle.textContent = s.title;
     if (heroSub && s.subtitle) heroSub.textContent = s.subtitle;
@@ -219,6 +226,28 @@
     });
   }
 
+  var ticking = false;
+  function updateImageParallax() {
+    if (prefersReduced) return;
+    var vh = window.innerHeight || 800;
+    document.querySelectorAll('.bg-scroll-glide').forEach(function (el) {
+      var host = el.parentElement || el;
+      var r = host.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > vh + 120) return;
+      var progress = ((r.top + r.height * 0.5) - vh * 0.5) / vh;
+      var shift = Math.max(-42, Math.min(42, -progress * 38));
+      el.style.setProperty('--px-y', shift.toFixed(1) + 'px');
+    });
+    document.querySelectorAll('.img-parallax-card').forEach(function (el) {
+      var host = el.parentElement || el;
+      var r = host.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) return;
+      var progress = ((r.top + r.height * 0.5) - vh * 0.5) / vh;
+      var shift = Math.max(-18, Math.min(18, -progress * 16));
+      el.style.setProperty('--px-y', shift.toFixed(1) + 'px');
+    });
+  }
+
   function onScroll() {
     var y = window.scrollY || window.pageYOffset || 0;
     var docH = document.documentElement.scrollHeight - window.innerHeight;
@@ -231,16 +260,23 @@
     if (backTopBtn) {
       backTopBtn.classList.toggle('show', y > 380);
     }
-    if (!prefersReduced && parallaxEls.length && y < 1200) {
-      parallaxEls.forEach(function (el) {
-        el.style.transform = 'translate3d(0,' + (y * 0.16).toFixed(1) + 'px,0)';
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(function () {
+        if (!prefersReduced && parallaxEls.length && y < 1200) {
+          parallaxEls.forEach(function (el) {
+            el.style.transform = 'scale(1.06) translate3d(0,' + (y * 0.16).toFixed(1) + 'px,0)';
+          });
+        }
+        updateImageParallax();
+        ticking = false;
       });
     }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Auto-enhance cards with athletic hover motion & staggered scroll reveal
+  // Auto-enhance cards & ALL images with scroll motion, parallax glide, and hover shine
   if (!prefersReduced && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-ready');
 
@@ -251,6 +287,20 @@
         el.setAttribute('data-reveal', '');
         el.style.transitionDelay = ((i % 4) * 70) + 'ms';
       }
+    });
+    document.querySelectorAll('main section img').forEach(function (img) {
+      if (img.id === 'hero-bg-img' || img.id === 'hero-img') return;
+      if (img.classList.contains('absolute') && img.classList.contains('object-cover')) {
+        img.classList.add('bg-scroll-glide');
+        return;
+      }
+      if (img.parentElement && !img.parentElement.classList.contains('img-hover-shine')) {
+        var cs = window.getComputedStyle(img.parentElement);
+        if (cs.overflow === 'hidden' || img.parentElement.tagName === 'DIV') {
+          img.parentElement.classList.add('img-hover-shine');
+        }
+      }
+      img.classList.add('img-reveal', 'img-parallax-card');
     });
     document.querySelectorAll('main section h2, main section h1').forEach(function (h) {
       var wrap = h.closest('div.relative') || h;
@@ -266,11 +316,12 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
 
-    document.querySelectorAll('[data-reveal]').forEach(function (el) {
+    document.querySelectorAll('[data-reveal], img.img-reveal').forEach(function (el) {
       observer.observe(el);
     });
+    updateImageParallax();
   }
 
   // ==================== SMOOTH COUNT-UP NUMBER ANIMATOR ====================

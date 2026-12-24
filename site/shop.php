@@ -43,14 +43,17 @@ require __DIR__ . '/includes/head.php';
 
         <!-- Product Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-          <?php foreach ($products as $product): ?>
-            <article data-cat="<?= e($product['category']) ?>" class="shop-item h-full rounded-lg bg-light-surface border border-light-outline-variant shadow-sm p-4 flex flex-col justify-between gap-4">
+          <?php foreach ($products as $product):
+              $pUrl = url('product.php?id=' . (int)$product['id']);
+          ?>
+            <article data-cat="<?= e($product['category']) ?>" class="shop-item group h-full rounded-xl bg-light-surface border border-light-outline-variant shadow-sm p-4 flex flex-col justify-between gap-4 hover:shadow-md hover:border-primary/40 transition-all">
               <div class="flex flex-col gap-3">
-                <div class="w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden flex items-center justify-center p-3">
-                  <img src="<?= e(image_url($product['image'], 'assets/images/product-ball.png')) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-contain">
-                </div>
+                <a href="<?= e($pUrl) ?>" class="block relative w-full aspect-square rounded-lg bg-light-surface-container-low overflow-hidden flex items-center justify-center p-3">
+                  <img src="<?= e(image_url($product['image'], 'assets/images/product-ball.png')) ?>" alt="<?= e($product['name']) ?>" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105">
+                  <span class="absolute bottom-2 left-2 rounded-full bg-stadium-dark/80 text-white px-2.5 py-1 font-headline text-[11px] opacity-90 group-hover:bg-primary transition-colors">المقاسات والتفاصيل ←</span>
+                </a>
                 <div class="flex flex-col gap-1.5">
-                  <h2 class="font-headline text-title-md text-light-on-surface"><?= e($product['name']) ?></h2>
+                  <a href="<?= e($pUrl) ?>" class="font-headline text-title-md text-light-on-surface hover:text-primary transition-colors"><?= e($product['name']) ?></a>
                   <p class="font-body text-body-sm text-light-on-surface-variant line-clamp-2"><?= e($product['description']) ?></p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -63,10 +66,10 @@ require __DIR__ . '/includes/head.php';
                   <?php endif; ?>
                 </div>
               </div>
-              <button type="button" <?= (int)$product['stock'] <= 0 ? 'disabled' : '' ?> data-add-cart data-product-id="<?= (int)$product['id'] ?>" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-headline text-label-lg hover:bg-primary-container transition-colors duration-state-change disabled:opacity-50 disabled:cursor-not-allowed">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_cart</span>
-                <span><?= (int)$product['stock'] <= 0 ? 'غير متوفر' : 'أضف إلى السلة' ?></span>
-              </button>
+              <a href="<?= e($pUrl) ?>" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-headline text-label-md hover:bg-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                <span><?= (int)$product['stock'] <= 0 ? 'عرض التفاصيل' : 'اختر المقاس وأضف للسلة' ?></span>
+              </a>
             </article>
           <?php endforeach; ?>
         </div>

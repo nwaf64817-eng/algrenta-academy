@@ -179,15 +179,93 @@ html.motion-ready [data-reveal].is-visible {
   transform: translate3d(0, 0, 0);
 }
 
+/* ==================== CINEMATIC IMAGE SCROLL & NAVIGATION MOTION ==================== */
+.img-scroll-frame {
+  overflow: hidden;
+  position: relative;
+}
+.img-scroll-frame > img,
+img.img-scroll-motion {
+  will-change: transform, opacity;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), filter 500ms ease;
+}
+
+/* Reveal-in zoom for content images while scrolling */
+html.motion-ready img.img-reveal {
+  opacity: 0;
+  transform: scale(1.08) translate3d(0, 18px, 0);
+  transition: opacity 760ms cubic-bezier(0.22, 1, 0.36, 1), transform 880ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.motion-ready img.img-reveal.is-visible {
+  opacity: 1;
+  transform: scale(1) translate3d(0, var(--px-y, 0px), 0);
+}
+
+/* Continuous smooth parallax glide for section background images */
+.bg-scroll-glide {
+  will-change: transform;
+  transform: scale(1.12) translate3d(0, var(--px-y, 0px), 0);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle continuous scroll drift for card/content images */
+.img-parallax-card {
+  will-change: transform;
+  transform: translate3d(0, var(--px-y, 0px), 0) scale(var(--px-scale, 1.04));
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+article:hover .img-parallax-card,
+.group:hover .img-parallax-card {
+  --px-scale: 1.09;
+}
+
+/* Diagonal glass shine sweep across image cards on hover */
+.img-hover-shine {
+  position: relative;
+  overflow: hidden;
+}
+.img-hover-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  transform: translateX(220%) skewX(-18deg);
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+.img-hover-shine:hover::after,
+article:hover .img-hover-shine::after {
+  transform: translateX(-180%) skewX(-18deg);
+}
+
+/* Hero slide smooth crossfade + zoom swap */
+#hero-img, #hero-bg-img {
+  transition: opacity 480ms ease, transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-swapping {
+  opacity: 0.18 !important;
+  transform: scale(1.09) !important;
+}
+
+/* Elevated glow on dark training program cards during hover/scroll */
+.card-athletic:hover {
+  border-color: rgba(125, 41, 60, 0.65);
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-ken-burns, .hero-enter, .pulse-badge, .ticker-track { animation: none !important; }
-  html.motion-ready [data-reveal] {
+  html.motion-ready [data-reveal],
+  html.motion-ready img.img-reveal {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
+  .bg-scroll-glide, .img-parallax-card { transform: none !important; }
+  .img-hover-shine::after { display: none !important; }
   .card-athletic:hover, .card-athletic:hover img { transform: none !important; }
 }
 

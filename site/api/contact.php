@@ -53,14 +53,40 @@ if ($subject === '') {
     $subject = 'حجز حصة تجريبية مجانية';
 }
 
+// Lightweight per-session rate limit (max 10 requests per 10 minutes)
+start_app_session();
+$now = time();
+$history = array_values(array_filter((array)($_SESSION['_contact_rl'] ?? []), static fn($ts): bool => is_int($ts) && ($now - $ts) < 600));
+if (count($history) >= 10) {
+    json_response(['ok' => false, 'message' => 'تم إرسال عدد كبير من الطلبات، يرجى المحاولة بعد دقائق.'], 429);
+}
+
 $user = current_user();
 $userId = $user ? (int)$user['id'] : null;
+
+// Verify optional foreign keys exist so tampered IDs cannot trigger a 500 error
+if ($programId !== null) {
+    $chkP = db()->prepare('SELECT id FROM programs WHERE id = ? LIMIT 1');
+    $chkP->execute([$programId]);
+    if (!$chkP->fetchColumn()) {
+        $programId = null;
+    }
+}
+if ($branchId !== null) {
+    $chkB = db()->prepare('SELECT id FROM branches WHERE id = ? LIMIT 1');
+    $chkB->execute([$branchId]);
+    if (!$chkB->fetchColumn()) {
+        $branchId = null;
+    }
+}
 
 $stmt = db()->prepare(
     'INSERT INTO trial_bookings (user_id, name, email, phone, program_id, branch_id, subject, message, status)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 $stmt->execute([$userId, $name, $email, $phone, $programId, $branchId, $subject, $message, 'pending']);
+$history[] = $now;
+$_SESSION['_contact_rl'] = $history;
 
 json_response([
     'ok' => true,

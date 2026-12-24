@@ -1,11 +1,9 @@
 User-agent: *
-Disallow: /admin/
-Disallow: /portal/
 Disallow: /api/
 Disallow: /config/
 Disallow: /database/
 Disallow: /includes/
+Disallow: /portal/
 Disallow: /login.php
 Disallow: /register.php
-Disallow: /install.php
 Allow: /

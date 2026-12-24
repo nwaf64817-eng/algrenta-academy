@@ -12,18 +12,29 @@ function render_admin_header(string $activeKey, string $pageTitle, string $subti
 {
     global $adminUser;
     $flashes = get_flashes();
-    $navItems = [
-        ['key' => 'overview', 'label' => 'نظرة عامة', 'icon' => 'dashboard', 'href' => url('admin/')],
-        ['key' => 'trials', 'label' => 'الحصص التجريبية', 'icon' => 'event_available', 'href' => url('admin/trials.php')],
-        ['key' => 'players', 'label' => 'اللاعبون والأعضاء', 'icon' => 'groups', 'href' => url('admin/players.php')],
-        ['key' => 'programs', 'label' => 'البرامج والمدربون', 'icon' => 'sports_soccer', 'href' => url('admin/programs.php')],
-        ['key' => 'orders', 'label' => 'طلبات المتجر', 'icon' => 'shopping_bag', 'href' => url('admin/orders.php')],
-        ['key' => 'products', 'label' => 'منتجات المتجر', 'icon' => 'inventory_2', 'href' => url('admin/products.php')],
-        ['key' => 'posts', 'label' => 'المدونة والأخبار', 'icon' => 'article', 'href' => url('admin/posts.php')],
-        ['key' => 'slides', 'label' => 'سلايدر الرئيسية', 'icon' => 'view_carousel', 'href' => url('admin/slides.php')],
-        ['key' => 'media', 'label' => 'مكتبة صور الموقع', 'icon' => 'photo_library', 'href' => url('admin/media.php')],
-        ['key' => 'venues', 'label' => 'الملاعب والتقويم', 'icon' => 'stadium', 'href' => url('admin/venues.php')],
-        ['key' => 'settings', 'label' => 'إعدادات الموقع', 'icon' => 'settings', 'href' => url('admin/settings.php')],
+    $navGroups = [
+        'الرئيسية' => [
+            ['key' => 'overview', 'label' => 'نظرة عامة', 'icon' => 'dashboard', 'href' => url('admin/')],
+        ],
+        'العمليات والعملاء' => [
+            ['key' => 'trials', 'label' => 'الحصص التجريبية', 'icon' => 'event_available', 'href' => url('admin/trials.php')],
+            ['key' => 'players', 'label' => 'اللاعبون والأعضاء', 'icon' => 'groups', 'href' => url('admin/players.php')],
+            ['key' => 'attendance', 'label' => 'الحضور والانصراف', 'icon' => 'fact_check', 'href' => url('admin/attendance.php')],
+        ],
+        'الرياضات والمتجر' => [
+            ['key' => 'sports', 'label' => 'الرياضات والمرافق', 'icon' => 'pool', 'href' => url('admin/sports.php')],
+            ['key' => 'programs', 'label' => 'البرامج والخدمات', 'icon' => 'sports_soccer', 'href' => url('admin/programs.php')],
+            ['key' => 'orders', 'label' => 'طلبات المتجر', 'icon' => 'shopping_bag', 'href' => url('admin/orders.php')],
+            ['key' => 'products', 'label' => 'منتجات المتجر', 'icon' => 'inventory_2', 'href' => url('admin/products.php')],
+        ],
+        'المحتوى والإعدادات' => [
+            ['key' => 'facilities', 'label' => 'المرافق ومعرض الصور', 'icon' => 'collections', 'href' => url('admin/facilities.php')],
+            ['key' => 'media', 'label' => 'الشعار والصور', 'icon' => 'photo_library', 'href' => url('admin/media.php')],
+            ['key' => 'slides', 'label' => 'سلايدر الرئيسية', 'icon' => 'view_carousel', 'href' => url('admin/slides.php')],
+            ['key' => 'posts', 'label' => 'المدونة والأخبار', 'icon' => 'article', 'href' => url('admin/posts.php')],
+            ['key' => 'venues', 'label' => 'التقويم والقصص', 'icon' => 'stadium', 'href' => url('admin/venues.php')],
+            ['key' => 'settings', 'label' => 'إعدادات الموقع', 'icon' => 'settings', 'href' => url('admin/settings.php')],
+        ],
     ];
 
     $pendingTrialsCount = 0;
@@ -43,29 +54,34 @@ function render_admin_header(string $activeKey, string $pageTitle, string $subti
     <aside class="w-full lg:w-72 shrink-0 bg-stadium-dark text-on-stadium flex flex-col justify-between border-l border-dark-outline-variant">
       <div class="p-6 flex flex-col gap-6">
         <div class="flex items-center gap-3 pb-4 border-b border-dark-outline-variant">
-          <?= render_algrenta_logo('w-14 h-14') ?>
+          <?= render_algrenta_logo('w-14 h-14', false) ?>
           <div class="flex flex-col">
             <span class="font-headline text-title-md text-on-stadium"><?= e(setting('site_short_name', 'أكاديمية القرينتا')) ?></span>
             <span class="font-label text-label-sm text-on-stadium-muted">لوحة تحكم الإدارة</span>
           </div>
         </div>
 
-        <nav aria-label="قائمة الإدارة" class="flex flex-col gap-1">
-          <?php foreach ($navItems as $item):
-              $isActive = ($activeKey === $item['key']);
-              $cls = $isActive
-                  ? 'flex items-center justify-between gap-3 rounded-lg bg-primary text-on-primary px-4 py-2.5 font-headline text-label-lg'
-                  : 'flex items-center justify-between gap-3 rounded-lg text-on-stadium-muted hover:bg-stadium-surface hover:text-on-stadium px-4 py-2.5 font-label text-label-lg transition-colors duration-state-change';
-          ?>
-            <a href="<?= e($item['href']) ?>" class="<?= e($cls) ?>">
-              <span class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true"><?= e($item['icon']) ?></span>
-                <span><?= e($item['label']) ?></span>
-              </span>
-              <?php if ($item['key'] === 'trials' && $pendingTrialsCount > 0): ?>
-                <span class="min-w-5 h-5 px-1.5 rounded-full <?= $isActive ? 'bg-on-primary text-primary' : 'bg-primary text-on-primary' ?> font-mono text-label-sm flex items-center justify-center tabular-nums"><?= $pendingTrialsCount ?></span>
-              <?php endif; ?>
-            </a>
+        <nav aria-label="قائمة الإدارة" class="flex flex-col gap-4">
+          <?php foreach ($navGroups as $groupLabel => $groupItems): ?>
+            <div class="flex flex-col gap-1">
+              <div class="px-3 pb-1 font-headline text-[11px] tracking-wide text-white/45"><?= e($groupLabel) ?></div>
+              <?php foreach ($groupItems as $item):
+                  $isActive = ($activeKey === $item['key']);
+                  $cls = $isActive
+                      ? 'flex items-center justify-between gap-3 rounded-lg bg-primary text-on-primary px-4 py-2 font-headline text-label-md shadow-sm'
+                      : 'flex items-center justify-between gap-3 rounded-lg text-on-stadium-muted hover:bg-stadium-surface hover:text-on-stadium px-4 py-2 font-label text-label-md transition-colors duration-state-change';
+              ?>
+                <a href="<?= e($item['href']) ?>" class="<?= e($cls) ?>">
+                  <span class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true"><?= e($item['icon']) ?></span>
+                    <span><?= e($item['label']) ?></span>
+                  </span>
+                  <?php if ($item['key'] === 'trials' && $pendingTrialsCount > 0): ?>
+                    <span class="min-w-5 h-5 px-1.5 rounded-full <?= $isActive ? 'bg-on-primary text-primary' : 'bg-primary text-on-primary' ?> font-mono text-label-sm flex items-center justify-center tabular-nums"><?= $pendingTrialsCount ?></span>
+                  <?php endif; ?>
+                </a>
+              <?php endforeach; ?>
+            </div>
           <?php endforeach; ?>
         </nav>
       </div>
@@ -87,7 +103,7 @@ function render_admin_header(string $activeKey, string $pageTitle, string $subti
       <header class="bg-light-surface border-b border-light-outline-variant px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-col">
           <h1 class="font-headline text-headline-md text-light-on-surface"><?= e($pageTitle) ?></h1>
-          <span class="font-body text-body-sm text-light-on-surface-variant"><?= e($subtitle ?: (arabic_today() . ' • جميع الفروع')) ?></span>
+          <span class="font-body text-body-sm text-light-on-surface-variant"><?= e($subtitle ?: (arabic_today() . ' • فرع جدة — حي أبرق الرغامة')) ?></span>
         </div>
 
         <div class="flex items-center gap-4">
